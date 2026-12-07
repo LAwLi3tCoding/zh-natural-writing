@@ -47,6 +47,22 @@ class TestEvalMetrics(unittest.TestCase):
         self.assertGreater(res["signals_before"]["weak_verb_count"], res["signals_after"]["weak_verb_count"])
         self.assertGreater(res["signals_before"]["buzzword_count"], res["signals_after"]["buzzword_count"])
 
+    def test_inline_code_url_in_chinese_parens_and_bounded_appendix_numbers(self) -> None:
+        orig = "在测试环境（`https://sandbox.example.com/v2/callback`）验证签名，耗时 180 ms。"
+        rew = "灰度期间在测试环境（`https://sandbox.example.com/v2/callback`）同时验证签名，耗时 180 ms。"
+        res = evaluate_pair(orig, rew, scope="in-place")
+        self.assertTrue(res["passed"], f"Unexpected URL false positive: {res['hard_failures']}")
+
+        orig_b = "在当今时代背景下，缓存稳定性至关重要。高峰期占用 41.6 GB。"
+        rew_b = (
+            "高峰期占用 41.6 GB。\n\n"
+            "### 建议删除（待确认）\n"
+            "1. 原文：“在当今时代背景下，缓存稳定性至关重要。” — 理由：空洞开场。\n"
+            "2. 第二条核对项示例。\n"
+        )
+        res_b = evaluate_pair(orig_b, rew_b, scope="bounded")
+        self.assertTrue(res_b["passed"], f"Unexpected bounded appendix false positive: {res_b['hard_failures']}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -60,11 +60,17 @@ def _extract_inline_codes(text: str) -> Counter[str]:
 
 
 def _extract_urls(text: str) -> Counter[str]:
-    return Counter(re.findall(r"https?://[^\s\)\]>\"'，。；：、]+", text))
+    return Counter(re.findall(r"https?://[^\s\)\]>\"'`（）【】《》“”‘’，。；：、！？\u4e00-\u9fff]+", text))
+
+
+def _strip_bounded_appendix(text: str) -> str:
+    """Strip the bounded-mode trailing '建议删除（待确认）' appendix before numeric/body checks."""
+    return re.split(r"(?m)^(?:#{1,4}\s*|\*\*)?建议删除[（(]?待确认[）)]?", text, maxsplit=1)[0]
 
 
 def _extract_numbers(masked_text: str) -> Counter[str]:
-    return Counter(re.findall(r"(?<![A-Za-z0-9_])\d+(?:,\d{3})*(?:\.\d+)?%?", masked_text))
+    without_list_idx = re.sub(r"(?m)^\s*\d+[.、]\s+", "", masked_text)
+    return Counter(re.findall(r"(?<![A-Za-z0-9_])\d+(?:,\d{3})*(?:\.\d+)?%?", without_list_idx))
 
 
 def _extract_direct_quotes(masked_text: str) -> Counter[str]:
@@ -110,8 +116,9 @@ def evaluate_pair(
     safety_symbols = wl.get("protected_semantic_symbols", ["❌", "✅", "⚠️"])
     buzzwords = wl.get("default_deconstruct_buzzwords", [])
 
+    rew_body_for_check = _strip_bounded_appendix(rewritten) if scope == "bounded" else rewritten
     orig_masked = "\n".join(mask_markdown_lines(original, check_quotes=True))
-    rew_masked = "\n".join(mask_markdown_lines(rewritten, check_quotes=True))
+    rew_masked = "\n".join(mask_markdown_lines(rew_body_for_check, check_quotes=True))
 
     orig_chars = _body_char_count(orig_masked)
     rew_chars = _body_char_count(rew_masked)
