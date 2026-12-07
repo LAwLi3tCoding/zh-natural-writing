@@ -168,6 +168,10 @@ msg = "做为阀值...3百"
         self.assertNotIn("TRANS-LITERAL", clean_ids)
         self.assertNotIn("COLL-PSEUDO-ORAL", clean_ids)
 
+    def test_v06_bold_leadin_period_style_hint(self) -> None:
+        self.assertIn("STYLE-BOLD-PERIOD", self._rule_ids("- **核心能力。** 支持本地存储。"))
+        self.assertNotIn("STYLE-BOLD-PERIOD", self._rule_ids("- **核心能力**：支持本地存储。"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -712,6 +712,17 @@ def _mask_mixed_terms(line: str, mixed_terms: Iterable[str]) -> str:
 
 def _scan_line_style(line_no: int, line: str, profile: str, mixed_terms: Iterable[str]) -> list[Finding]:
     findings: list[Finding] = []
+    for m in re.finditer(r"\*\*[^*\n]{2,20}。\*\*\s*\S", line):
+        findings.append(
+            Finding(
+                "STYLE-BOLD-PERIOD",
+                "style",
+                line_no,
+                m.start() + 1,
+                m.group(0)[:24],
+                "英文式加粗句号引导：中文列表/引导项建议改用“**短标签**：说明”",
+            )
+        )
     if profile == "zh-standard":
         clean_for_space = _mask_mixed_terms(line, mixed_terms)
         for m in re.finditer(rf"({CJK_CHAR}[A-Za-z]|[A-Za-z]{CJK_CHAR})", clean_for_space):
