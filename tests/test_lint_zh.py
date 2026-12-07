@@ -157,6 +157,17 @@ msg = "做为阀值...3百"
         ids = self._rule_ids(body)
         self.assertIn("STYLE-DENSITY-DASH", ids)
 
+    def test_v05_false_friends_and_awkward_tech_verbs_without_false_positives(self) -> None:
+        bad = "先审计你的网站，再用共享秘密加密，按前缀把记录查回来。"
+        ids = self._rule_ids(bad)
+        self.assertIn("TRANS-LITERAL", ids)
+        self.assertIn("COLL-PSEUDO-ORAL", ids)
+
+        clean = "发布系统记录安全审计日志，通过临时会话密钥加密传输，并按前缀查询历史记录。"
+        clean_ids = self._rule_ids(clean)
+        self.assertNotIn("TRANS-LITERAL", clean_ids)
+        self.assertNotIn("COLL-PSEUDO-ORAL", clean_ids)
+
 
 if __name__ == "__main__":
     unittest.main()
