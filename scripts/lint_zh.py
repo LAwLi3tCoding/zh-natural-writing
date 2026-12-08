@@ -118,6 +118,12 @@ def _mask_inline_markdown(line: str) -> str:
     # Mask API/file paths such as /api/v1/users or /usr/local/bin
     for m in re.finditer(r"(?<![A-Za-z0-9_])/(?:[A-Za-z0-9._~:@!$&'()*+,;=-]+/)+[A-Za-z0-9._~:@!$&'()*+,;=-]*", masked):
         _mask_span(chars, m.start(), m.end())
+    masked = "".join(chars)
+
+    # Mask interior of explicit metalinguistic quoted examples (e.g. 例如“大约 10 页左右”)
+    # Keep surrounding quote characters intact so quote-mix and adjacent-quote checks still apply.
+    for m in re.finditer(r"(?:例如|比如|诸如|譬如)[：:]?\s*[“「]([^”」\n]{1,60})[”」]", masked):
+        _mask_span(chars, m.start(1), m.end(1))
 
     return "".join(chars)
 

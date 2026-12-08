@@ -172,6 +172,11 @@ msg = "做为阀值...3百"
         self.assertIn("STYLE-BOLD-PERIOD", self._rule_ids("- **核心能力。** 支持本地存储。"))
         self.assertNotIn("STYLE-BOLD-PERIOD", self._rule_ids("- **核心能力**：支持本地存储。"))
 
+    def test_quoted_metalinguistic_example_has_no_false_positive(self) -> None:
+        self.assertNotIn("GRAM-BLEND-01", self._rule_ids("规则预检适合处理语法杂糅，例如“大约 10 页左右”。"))
+        self.assertIn("GRAM-BLEND-01", self._rule_ids("这份报告大约 10 页左右。"))
+        self.assertIn("TYPO-PUNCT-ENUM", self._rule_ids("例如“甲”、“乙”两种写法。"))
+
 
 if __name__ == "__main__":
     unittest.main()
