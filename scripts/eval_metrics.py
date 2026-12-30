@@ -54,9 +54,52 @@ def _extract_fenced_blocks(text: str) -> list[str]:
 
 
 def _extract_inline_codes(text: str) -> Counter[str]:
-    # Strip fenced code blocks first
-    stripped = re.sub(r"(?ms)^\s*(`{3,}|~{3,}).*?^\s*\1\s*$", "", text)
-    return Counter(re.findall(r"`([^`\n]+)`", stripped))
+    # Strip fenced code blocks first, then parse arbitrary-length backtick spans
+    lines = text.splitlines()
+    non_fence_lines: list[str] = []
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    for line in lines:
+        m = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if m:
+            marker = m.group(1)
+            if not in_fence:
+                in_fence = True
+                fence_char = marker[0]
+                fence_len = len(marker)
+                continue
+            if marker[0] == fence_char and len(marker) >= fence_len and line.strip() == marker:
+                in_fence = False
+                continue
+        if not in_fence:
+            non_fence_lines.append(line)
+
+    codes: Counter[str] = Counter()
+    for line in non_fence_lines:
+        n = len(line)
+        i = 0
+        while i < n:
+            if line[i] == "`":
+                tick_len = 1
+                while i + tick_len < n and line[i + tick_len] == "`":
+                    tick_len += 1
+                close_pos = line.find("`" * tick_len, i + tick_len)
+                while close_pos != -1:
+                    end_pos = close_pos + tick_len
+                    if end_pos < n and line[end_pos] == "`":
+                        while end_pos < n and line[end_pos] == "`":
+                            end_pos += 1
+                        close_pos = line.find("`" * tick_len, end_pos)
+                        continue
+                    codes[line[i + tick_len : close_pos]] += 1
+                    i = end_pos
+                    break
+                else:
+                    i += tick_len
+            else:
+                i += 1
+    return codes
 
 
 def _extract_urls(text: str) -> Counter[str]:
@@ -70,7 +113,16 @@ def _strip_bounded_appendix(text: str) -> str:
 
 def _extract_numbers(masked_text: str) -> Counter[str]:
     without_list_idx = re.sub(r"(?m)^\s*\d+[.、]\s+", "", masked_text)
-    return Counter(re.findall(r"(?<![A-Za-z0-9_])\d+(?:,\d{3})*(?:\.\d+)?%?", without_list_idx))
+    raw_nums = re.findall(r"(?<![A-Za-z0-9_])\d+(?:,\d{3})*(?:\.\d+)?(?:\s*%)?", without_list_idx)
+    normalized = [re.sub(r"\s+%", "%", n.replace(",", "")) for n in raw_nums]
+    return Counter(normalized)
+
+
+def _count_sentences(masked_text: str) -> int:
+    cleaned = masked_text.replace("\x00", "")
+    # Count non-empty sentence units terminated by full-stop/question/exclamation or standalone prose lines
+    sentences = [s.strip() for s in re.split(r"[。！？!?]+|\n+", cleaned) if re.search(r"[\u4e00-\u9fffA-Za-z0-9]", s)]
+    return len(sentences)
 
 
 def _extract_direct_quotes(masked_text: str) -> Counter[str]:
@@ -172,9 +224,16 @@ def evaluate_pair(
     if missing_quotes:
         advisories.append(f"中文引号内文本有改动（若为直接引语须恢复原话）：{missing_quotes[:5]}")
 
-    # 6. Scope retention floor
-    if scope == "in-place" and retention < 0.85:
-        hard_failures.append(f"in-place 模式字数留存率过低：{retention:.1%}（硬下限 85%）")
+    # 6. Scope retention floor & sentence-count check
+    orig_sentences = _count_sentences(orig_masked)
+    rew_sentences = _count_sentences(rew_masked)
+    if scope == "in-place":
+        if retention < 0.85:
+            hard_failures.append(f"in-place 模式字数留存率过低：{retention:.1%}（硬下限 85%）")
+        if orig_sentences >= 2 and rew_sentences < orig_sentences:
+            advisories.append(
+                f"in-place 模式句数减少（原文 {orig_sentences} 句，改后 {rew_sentences} 句），请复核是否误删整句"
+            )
 
     return {
         "passed": len(hard_failures) == 0,
@@ -182,6 +241,8 @@ def evaluate_pair(
         "char_retention": retention,
         "original_body_chars": orig_chars,
         "rewritten_body_chars": rew_chars,
+        "original_sentences": orig_sentences,
+        "rewritten_sentences": rew_sentences,
         "hard_failures": hard_failures,
         "advisories": advisories,
         "dropped_safety_symbols": dropped_symbols,

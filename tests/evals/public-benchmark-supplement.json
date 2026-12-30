@@ -1,0 +1,743 @@
+{
+  "schema_version": "1.0",
+  "description": "Public Apache-2.0 benchmark supplement for zh-natural-writing covering native Chinese diction/word-order (FCGEC), EN->ZH translationese (WMT24++), and multi-domain Chinese drafting (WritingBench).",
+  "sources": [
+    {
+      "name": "FCGEC (EMNLP 2022)",
+      "repo": "https://github.com/xlxwalex/FCGEC",
+      "split": "data/FCGEC_valid.json",
+      "license": "Apache-2.0",
+      "count": 24
+    },
+    {
+      "name": "WMT24++ (en-zh_CN)",
+      "repo": "https://huggingface.co/datasets/google/wmt24pp",
+      "split": "en-zh_CN/train",
+      "license": "Apache-2.0",
+      "count": 12
+    },
+    {
+      "name": "WritingBench (Chinese Style Subset)",
+      "repo": "https://github.com/X-PLUG/WritingBench",
+      "split": "benchmark_query/requirement/style/style_subset_C.jsonl",
+      "license": "Apache-2.0",
+      "count": 12
+    }
+  ],
+  "tracks": {
+    "fcgec_diction_word_order": [
+      {
+        "id": "FCGEC-IWC-01",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWC",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "3afca765b54c7916babc1b43b4374711",
+        "license": "Apache-2.0",
+        "focus": "动宾搭配不当（降低→缩小适应症范围）",
+        "input": "为进一步保障公众用药安全，国家食品药品监督管理总局决定对匹多莫德制剂说明书进行修订，降低了适应症范围，并明确指出3岁以下儿童禁用。",
+        "reference": "为进一步保障公众用药安全，国家食品药品监督管理总局决定对匹多莫德制剂说明书进行修订，缩小了适应症范围，并明确指出3岁以下儿童禁用。"
+      },
+      {
+        "id": "FCGEC-IWC-02",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWC",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "5b3fd916e54cbf48ccc7288828f2f7aa",
+        "license": "Apache-2.0",
+        "focus": "用词不当（提取→提供解决方案）",
+        "input": "随着可操纵粒子数的增加，量子计算机计算能力呈指数增长，可以为经典计算机无法解决的大规模计算难题提取有效解决方案。",
+        "reference": "随着可操纵粒子数的增加，量子计算机计算能力呈指数增长，可以为经典计算机无法解决的大规模计算难题提供有效解决方案。"
+      },
+      {
+        "id": "FCGEC-IWC-03",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWC",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "6837da9e7b0dedc43f0f3e4f2b50afb1",
+        "license": "Apache-2.0",
+        "focus": "动词搭配不当（控制→防止二次污染）",
+        "input": "为控制运输过程中的二次污染，美化垃圾运输车车容车貌，苏州环卫管理部门近期正在对所有终端垃圾处理场进行密封改造。",
+        "reference": "为防止运输过程中的二次污染，美化垃圾运输车车容车貌，苏州环卫管理部门近期正在对所有终端垃圾处理场进行密封改造。"
+      },
+      {
+        "id": "FCGEC-IWC-04",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWC",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "3705ef11243dec61f6c19e6b08e210ba",
+        "license": "Apache-2.0",
+        "focus": "关联词误用（尽管……还要→不仅……还要）",
+        "input": "景物描写首先要抓住景物本身的特点，尽管要区别物种的差别，还要注意地域和时令的不同，在此基础上抓住细节描写。",
+        "reference": "景物描写首先要抓住景物本身的特点，不仅要区别物种的差别，还要注意地域和时令的不同，在此基础上抓住细节描写。"
+      },
+      {
+        "id": "FCGEC-IWC-05",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWC",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "f49f111b07f526b671603f94656d7e87",
+        "license": "Apache-2.0",
+        "focus": "搭配冗余错词（人物的任务→人物）",
+        "input": "看完那部电视剧后，除了荧屏上活跃着的那些人物给我留下的印象之外，我仿佛还感到了一个没有出场的人物的任务，那就是作者自己。",
+        "reference": "看完那部电视剧后，除了荧屏上活跃着的那些人物给我留下的印象之外，我仿佛还感到了一个没有出场的人物，那就是作者自己。"
+      },
+      {
+        "id": "FCGEC-IWC-06",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWC",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "29a67546d74faa0731585cfac1b29c2c",
+        "license": "Apache-2.0",
+        "focus": "并列动宾错配（推进和挖掘 A 和 B→推进 A 和挖掘 B）",
+        "input": "在新形势下，我们应该树立新的文化发展观，推进和挖掘文化体制创新和特色文化内涵，着力开发富有时代精神和四川特色的文化产品。",
+        "reference": "在新形势下，我们应该树立新的文化发展观，推进文化体制创新和挖掘特色文化内涵，着力开发富有时代精神和四川特色的文化产品。"
+      },
+      {
+        "id": "FCGEC-IWO-01",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWO",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "2d76ad6573236f9b815b7a8a86e1bc59",
+        "license": "Apache-2.0",
+        "focus": "定中语序颠倒（案例现实→现实案例）",
+        "input": "馨园社区居委会在展示的普法板报中，用通俗易懂的语言剖析了生动典型的案例现实，让读者在轻松的阅读中领略到法律精神的独特魅力。",
+        "reference": "馨园社区居委会在展示的普法板报中，用通俗易懂的语言剖析了生动典型的现实案例，让读者在轻松的阅读中领略到法律精神的独特魅力。"
+      },
+      {
+        "id": "FCGEC-IWO-02",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWO",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "c771fa4d75820f9cc44e239c0bc8228a",
+        "license": "Apache-2.0",
+        "focus": "多项状语语序不当（与好莱坞在形式上→在形式上与好莱坞）",
+        "input": "《长城》作为张艺谋的第一部全英文作品，故事通俗易懂，场面震撼宏大，这是张艺谋首次与好莱坞在形式上的握手。",
+        "reference": "《长城》作为张艺谋的第一部全英文作品，故事通俗易懂，场面震撼宏大，这是张艺谋首次在形式上与好莱坞的握手。"
+      },
+      {
+        "id": "FCGEC-IWO-03",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWO",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "53803f042d09f41a59bc4e7f0b65c20d",
+        "license": "Apache-2.0",
+        "focus": "事理先后语序颠倒（先遏制气候变暖，再拯救地球家园）",
+        "input": "气候变化是当今全球面临的重大挑战。拯救地球家园，遏制气候变暖，是全人类共同的使命，每个国家和民族，每个企业和个人，都应当积极地行动起来。",
+        "reference": "气候变化是当今全球面临的重大挑战。遏制气候变暖，拯救地球家园，是全人类共同的使命，每个国家和民族，每个企业和个人，都应当积极地行动起来。"
+      },
+      {
+        "id": "FCGEC-IWO-04",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWO",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "ff67e4114c0ed39bf23c330750bbc3c8",
+        "license": "Apache-2.0",
+        "focus": "递进关系语序颠倒（不仅对春晚负责，更是对全国观众负责）",
+        "input": "《咬文嚼字》及时指出春晚文字错误，能少让其对观众产生误导，这不仅是对全国观众负责，更是对春晚负责。",
+        "reference": "《咬文嚼字》及时指出春晚文字错误，能少让其对观众产生误导，这不仅是对春晚负责，更是对全国观众负责。"
+      },
+      {
+        "id": "FCGEC-IWO-05",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWO",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "5b7d8fcc22544636ae709e50fb25c57a",
+        "license": "Apache-2.0",
+        "focus": "递进层次语序颠倒（先使用功能，再体验审美与情感共鸣）",
+        "input": "目前，文化产业已经深入人文精神领域，许多消费者不仅日益注重体验、审美与情感共鸣，而且注重自己购买的产品的使用功能。",
+        "reference": "目前，文化产业已经深入人文精神领域，许多消费者不仅注重自己购买的产品的使用功能，而且日益注重体验、审美与情感共鸣。"
+      },
+      {
+        "id": "FCGEC-IWO-06",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "IWO",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "a7d52372e9d0bb0da1c77e06267d5e93",
+        "license": "Apache-2.0",
+        "focus": "联合动词序颠倒（生产和研制→研制和生产）",
+        "input": "军工企业与地方企业合作，发挥各自优势，共同生产和研制了高质量的民用产品。",
+        "reference": "军工企业与地方企业合作，发挥各自优势，共同研制和生产了高质量的民用产品。"
+      },
+      {
+        "id": "FCGEC-SC-01",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "SC",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "98a4c41c1f58ef38146dc9eaed8dd620",
+        "license": "Apache-2.0",
+        "focus": "句式杂糅（催生了……的出现→催生了……）",
+        "input": "“互联网+”本身是开放的产物，生物链和产业链开放，技术和资源共享，激发了人们创新创业的激情，催生了互联网经济现象的出现。",
+        "reference": "“互联网+”本身是开放的产物，生物链和产业链开放，技术和资源共享，激发了人们创新创业的激情，催生了互联网经济现象。"
+      },
+      {
+        "id": "FCGEC-SC-02",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "SC",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "639bf9526f7788ebabbbc7b5a0f77496",
+        "license": "Apache-2.0",
+        "focus": "句式杂糅（无不被……所折服→无不被……折服）",
+        "input": "阅读《逍遥游》，我们无不被庄子极其丰富的想象力所折服，沉浸在庄子所创造的奇幻世界当中。",
+        "reference": "阅读《逍遥游》，我们无不被庄子极其丰富的想象力折服，沉浸在庄子所创造的奇幻世界当中。"
+      },
+      {
+        "id": "FCGEC-SC-03",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "SC",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "b184ef48f95a22ec0bade208ab4a85a3",
+        "license": "Apache-2.0",
+        "focus": "句式杂糅（受……影响下→受……影响）",
+        "input": "据广铁集团最新消息，受台风“天鸽”影响下，广铁集团决定自8月23日5时起，对管内部分线路采取列车停运措施。",
+        "reference": "据广铁集团最新消息，受台风“天鸽”影响，广铁集团决定自8月23日5时起，对管内部分线路采取列车停运措施。"
+      },
+      {
+        "id": "FCGEC-SC-04",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "SC",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "bd897361307f5375d18e6cde6470e4b1",
+        "license": "Apache-2.0",
+        "focus": "句式杂糅（深受……所拥护→深受……拥护）",
+        "input": "延长售票期的新举措有力的打击了“黄牛”，方便了铁路部门的统筹调配，加深了乘客的购票乘车体验，深受广大乘客所拥护。",
+        "reference": "延长售票期的新举措有力的打击了“黄牛”，方便了铁路部门的统筹调配，加深了乘客的购票乘车体验，深受广大乘客拥护。"
+      },
+      {
+        "id": "FCGEC-CR-01",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "CR",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "dec72613fc946e929a98eb4814161d30",
+        "license": "Apache-2.0",
+        "focus": "成分赘余（约两个小时左右）",
+        "input": "石济高铁正式开通，两地旅行时间从原来最快约四个小时缩短到约两个小时左右，标志着我国“四纵四横”高铁网中的“四横”完美收官。",
+        "reference": "石济高铁正式开通，两地旅行时间从原来最快约四个小时缩短到约两个小时，标志着我国“四纵四横”高铁网中的“四横”完美收官。"
+      },
+      {
+        "id": "FCGEC-CR-02",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "CR",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "d42f5c96e70774be8fb6c1fcd3cc1029",
+        "license": "Apache-2.0",
+        "focus": "介词赘余吞主语（随着……标志着）",
+        "input": "《瑞典日报》报道莫言获得诺贝尔文学奖时，特意加了“中国之声”这样的标题，认为随着莫言的获奖标志着中国、亚洲的文化和经济地位在全球不断上升。",
+        "reference": "《瑞典日报》报道莫言获得诺贝尔文学奖时，特意加了“中国之声”这样的标题，认为莫言的获奖标志着中国、亚洲的文化和经济地位在全球不断上升。"
+      },
+      {
+        "id": "FCGEC-ILL-01",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "ILL",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "60115cf57ce414488bfcf5206297cded",
+        "license": "Apache-2.0",
+        "focus": "否定失当（切忌不要）",
+        "input": "现在商店里出售的一些儿童玩具含有甲醛等有害物质，家长在购买时切忌不要一味贪图便宜，以免孩子的健康受到影响。",
+        "reference": "现在商店里出售的一些儿童玩具含有甲醛等有害物质，家长在购买时不要一味贪图便宜，以免孩子的健康受到影响。"
+      },
+      {
+        "id": "FCGEC-ILL-02",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "ILL",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "a803d30b0e29d31d979aec608d4065c8",
+        "license": "Apache-2.0",
+        "focus": "概念范围交叉（水产品与鱼、虾并列）",
+        "input": "改革开放搞活了经济，农贸市场的货物琳琅满目，除各种应时的新鲜蔬菜外，还有肉类、水产品、鱼、虾及各种调味品。",
+        "reference": "改革开放搞活了经济，农贸市场的货物琳琅满目，除各种应时的新鲜蔬菜外，还有肉类、鱼、虾及各种调味品。"
+      },
+      {
+        "id": "FCGEC-CLEAN-01",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "CLEAN",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "99fe50996b82ea36e5f6d9c5c01a700f",
+        "license": "Apache-2.0",
+        "focus": "无病句阴性对照（应保持原貌）",
+        "input": "一个好的比喻，或为形似，或为神似，或为形神兼备，总是离不开相似这一根本特点。",
+        "reference": "一个好的比喻，或为形似，或为神似，或为形神兼备，总是离不开相似这一根本特点。"
+      },
+      {
+        "id": "FCGEC-CLEAN-02",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "CLEAN",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "c018e7e55dad09f72d2413b10b200cdc",
+        "license": "Apache-2.0",
+        "focus": "无病句阴性对照（白描短句，应保持原貌）",
+        "input": "窗是圆的，却嵌着一块六角形的玻璃，并且左下角是打碎了，留下一个大孔隙，手可以随意伸进伸出。圆窗外面长着常春藤。",
+        "reference": "窗是圆的，却嵌着一块六角形的玻璃，并且左下角是打碎了，留下一个大孔隙，手可以随意伸进伸出。圆窗外面长着常春藤。"
+      },
+      {
+        "id": "FCGEC-CLEAN-03",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "CLEAN",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "e7e4d868acbf98deb54a47bf0024da82",
+        "license": "Apache-2.0",
+        "focus": "无病句阴性对照（议论复句，应保持原貌）",
+        "input": "如果一个人只为自己工作，他也许能够成功，但他永远也不能成为完美无瑕的人。",
+        "reference": "如果一个人只为自己工作，他也许能够成功，但他永远也不能成为完美无瑕的人。"
+      },
+      {
+        "id": "FCGEC-CLEAN-04",
+        "track": "fcgec_diction_word_order",
+        "task_mode": "light-proofread",
+        "error_type": "CLEAN",
+        "source_dataset": "xlxwalex/FCGEC (valid)",
+        "source_id": "16f0fe089791ddd6da779fa1fb86730a",
+        "license": "Apache-2.0",
+        "focus": "无病句阴性对照（科技新闻书面句，应保持原貌）",
+        "input": "建设新发射场，是为了适应我国航天事业可持续发展战略，满足新一代无毒、无污染运载火箭和新型航天器发射任务需求。",
+        "reference": "建设新发射场，是为了适应我国航天事业可持续发展战略，满足新一代无毒、无污染运载火箭和新型航天器发射任务需求。"
+      }
+    ],
+    "wmt24pp_en2zh": [
+      {
+        "id": "WMT-NEWS-01",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "news",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-news_beverly_press.3585#3",
+        "license": "Apache-2.0",
+        "focus": "人物背景与时间顺推",
+        "source_en": "Tierra del Sol is pleased to present \"Vicente Siso: Memories of the Land and Water\" at the new gallery location in West Hollywood. Siso has been an artist in the Studio Arts Program since 2012, this marks his debut solo exhibition. Siso was born 1962 in Madrid and raised between Venezuela, Trinidad and Miami; he moved with his family to Southern California in his early 20s.",
+        "reference_zh": "Tierra del Sol 画廊荣幸地在西好莱坞的新址推出“维森特·西索：水与陆的记忆”展览。西索自 2012 年起成为“工作室艺术项目”的艺术家，本次展览是他的首次个展。西索 1962 年出生于马德里，童年在委内瑞拉、特立尼达和迈阿密之间辗转，20 岁出头时随家人移居南加州。"
+      },
+      {
+        "id": "WMT-NEWS-02",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "news",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-news_csmonitor.com.7750#13",
+        "license": "Apache-2.0",
+        "focus": "抽象策略名词与多重介词短语拆解",
+        "source_en": "The international financial institution is poised to launch a strategy aimed at significantly advancing the rights and economic opportunities for girls and women by 2030. The plan focuses on improving inclusivity and resilience through access to finance, technological innovation, and changes in public policy and law.",
+        "reference_zh": "这家国际金融机构准备推出一项战略，旨在到 2030 年大幅提升女童和妇女的权利和经济机会。该计划的重点是通过资金支持、技术创新以及公共政策和法律变革，提高包容性和韧性。"
+      },
+      {
+        "id": "WMT-NEWS-03",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "news",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-news_euronews-en.43091#27",
+        "license": "Apache-2.0",
+        "focus": "长从句因果倒挂与直接引语保真",
+        "source_en": "As the EU debates rules to limit packaging waste, beer producers argue they are being unfairly discriminated against with exemptions for winemakers from reuse targets and deposit-return schemes, but one of Europe's wine industry association chiefs says brewers should \"mind their own business.\"",
+        "reference_zh": "欧盟正在讨论限制包装废弃物的相关法规，啤酒生产商认为他们受到了不公平的歧视，因为葡萄酒生产商可以免于再利用目标和押金返还计划。但欧洲葡萄酒行业协会的一位负责人表示，啤酒酿造商应该“管好自己的事”。"
+      },
+      {
+        "id": "WMT-LIT-01",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "literary",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-literary_detestable_chunk_2_words_945#803",
+        "license": "Apache-2.0",
+        "focus": "叙事动态动词链与长定语后置",
+        "source_en": "Stealthily I made my way towards the back of the store, murmurs and talking heard beyond a metal grate which took a few yanks to tear off. Climbing into the vent was the safest and quietest option for me right now; climbing my way through, I’d pick up on conversations and talks between strangely dressed men. I noticed Al inside, chained. Figures he’d get caught eventually.",
+        "reference_zh": "我偷偷摸摸地向店铺后面走去，听到金属格栅后面有人在窃窃私语，我用力拉了几下，把格栅扯了下来。现在，爬进通风管道对我来说是最安全也是最安静的选择。我爬过通风管道，听到几个穿着奇装异服的男人在说话。我注意到艾尔也在里面，被铁链锁着。他最终还是被抓住了。"
+      },
+      {
+        "id": "WMT-LIT-02",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "literary",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-literary_detestable_chunk_2_words_945#811",
+        "license": "Apache-2.0",
+        "focus": "心理节奏、破折号与反问收束",
+        "source_en": "With a quick jolt, I felt a shiver enthrall its way down my spine as I made my way out of the apartment; weird. Ignoring the feeling, I urged myself to head towards Al’s to investigate a little, but my legs moved towards Anton’s small bar – it was a pretty calm place, and I definitely needed to talk to someone. Who better than a bartender who owes you something?",
+        "reference_zh": "我猛地打了个冷战，一股寒意顺着脊背传遍全身；真是奇怪的感觉。我没有理会这种感觉，而是催促着自己赶紧去艾尔的当铺调查一番，但我的双腿却不由自主地朝着安东的小酒吧走去——那是一个非常宁静的地方，而我确实需要找个人聊聊。还有什么人比欠你人情的酒保更合适呢？"
+      },
+      {
+        "id": "WMT-LIT-03",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "literary",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-literary_fight_above_the_trees_chunk_1_words_996#814",
+        "license": "Apache-2.0",
+        "focus": "动作连贯与意合流水句",
+        "source_en": "A burst of flames erupted from Thassalin's jaws as the colossal Thraki set fire to a very specific patch of forest, then circled above, watching for moment. Weirdly, as he had slowed down, the weird screaming noise from behind him had stopped. Thassalin had forgotten he had passengers on his back.",
+        "reference_zh": "萨萨林喷出一股火焰，这个高大的斯拉克人将一小片森林点燃，然后在这上空盘旋，观察着时机。奇怪的是，当他放慢速度时，身后传来的怪异尖叫声也停止了。萨萨林忘了背上还有乘客。"
+      },
+      {
+        "id": "WMT-SOC-01",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "social",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-social_112107918929771488#272",
+        "license": "Apache-2.0",
+        "focus": "社媒观点自然口语与英文破折号化解",
+        "source_en": "As scientists, we use analytical side of our brain most often. But when using both the creative (i.e., guitar, painting, etc.) and analytical sides of my brain, it feels as though I increased my mental capacity — making me better in both spaces.",
+        "reference_zh": "作为科学家，我们最常使用的是大脑的分析能力。但是，当我同时运用大脑的创造力（例如弹吉他、绘画等）和分析能力时，我感觉自己的思维更加活跃，思路也更加开阔，这让我在科研和艺术领域都取得了更大的进步。"
+      },
+      {
+        "id": "WMT-SOC-02",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "social",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-social_112107918929771488#274",
+        "license": "Apache-2.0",
+        "focus": "去翻译腔排比与短句收束",
+        "source_en": "Exercise is not just for those looking to be triathlon athletes or for looking better. It also benefits quality of life—thoughts, moods, productivity—it is all connected. Taking breaks from the desk make time at your desk more productive.",
+        "reference_zh": "锻炼不仅仅是为了成为铁人三项运动员，也不仅仅是为了让身材更好看。它还能提升我们的生活质量——我们的思想、情绪、工作效率，这一切都息息相关。离开办公桌休息一下，反而能让你在办公桌前更高效。"
+      },
+      {
+        "id": "WMT-SOC-03",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "social",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-social_112107918929771488#276",
+        "license": "Apache-2.0",
+        "focus": "去生硬直译（not about / room for guilt）",
+        "source_en": "Sometimes recharging is not about adding more habits—enjoying a good movie or a fiction book is just as beneficial as creating and physical training. The key is feeling ourselves that it is ok to relax and not do anything. There’s no room for guilt here!",
+        "reference_zh": "有时候，恢复并不意味着要养成更多的新习惯。看一部好电影，或者读一本精彩的小说，其效果丝毫不亚于搞创作或进行体育锻炼。关键在于，我们要允许自己放松下来，什么都不做也没关系。千万不要因此而感到愧疚！"
+      },
+      {
+        "id": "WMT-SP-01",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "speech",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-speech_MbW7DvLZ9Lg_005#753",
+        "license": "Apache-2.0",
+        "focus": "景物叙事节奏与悬念短句",
+        "source_en": "Kid Durango of Arizona: The Dust Devils. The layer of dew that covered the prairie disappeared quickly as the sun rose over the foothills. The moon hung around for a while, and then sunk far below the ranges. The day began like a thousand other Arizona days. That was, until the cloud came.",
+        "reference_zh": "亚利桑那州的 Durango 小子：尘暴。旭日从山麓升起，草原上的露珠很快消失殆尽。月亮徘徊了一会儿，然后缓缓沉入远处的山脉。这一天的开始，和亚利桑那州的其他日子没什么两样，直到那片乌云出现。"
+      },
+      {
+        "id": "WMT-SP-02",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "speech",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-speech_NEEXiMgmA74_000#755",
+        "license": "Apache-2.0",
+        "focus": "口语对白自然度与情绪节制",
+        "source_en": "You're a jerk, Tom. Look, Celia, we have to follow our passions. You have your robotics and I just want to be awesome in space. Why don't you just admit that you're freaked out by my robot hand? I'm not freaked out by, it's... All right, fine. I'm freaked out. I'm having nightmares that I'm being chased by this giant, robotic claw. Oh, whatever, Tom!",
+        "reference_zh": "汤姆，你真是个混蛋。听着，西莉亚，我们都应该追随自己的梦想。你的梦想是机器人技术，而我的梦想是在太空中大展拳脚。你为什么不承认你就是被我的机械手吓坏了？我才没有被吓到呢，只是……好吧好吧，我承认。我是被吓到了。我总是做噩梦，梦见自己被一只巨大的机器爪子追赶。哦，随便吧，汤姆！"
+      },
+      {
+        "id": "WMT-SP-03",
+        "track": "wmt24pp_en2zh",
+        "task_mode": "en2zh-translation",
+        "domain": "speech",
+        "source_dataset": "google/wmt24pp (en-zh_CN)",
+        "source_id": "test-en-speech_O0ORxKse1s8_088#756",
+        "license": "Apache-2.0",
+        "focus": "快节奏对话省略与动作衔接",
+        "source_en": "Hello. How about that Albany call? Busy? Well call the chief operator, tell her to keep the line open. Official business. It's a matter of life and death. I hope you are telling me the truth, Miss Kennedy. It won't go well with you if you're not. I tell you every word I told you's the truth. Dirken grabbed me. He tore my dress. We struggled.",
+        "reference_zh": "你好。打给奥尔巴尼的电话怎么样了？占线吗？嗯，打给总机，告诉她务必保持线路畅通，就说是公务，而且是人命关天的大事。肯尼迪小姐，我希望你说的是实话。如果你敢骗我，我饶不了你。我发誓我说的每一个字都是真的。德肯抓住我，撕破了我的衣服。我们扭打在一起。"
+      }
+    ],
+    "writingbench_zh_drafting": [
+      {
+        "id": "WB-ENG-01",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "tech-report",
+        "domain1": "Academic & Engineering",
+        "domain2": "Paper Outline",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "255",
+        "license": "Apache-2.0",
+        "prompt": "我是工业物联网安全研究的研究生，需要撰写一篇面向学术会议的工业物联网安全防护论文综述。本篇论文综述需要系统性地阐述从硬件到软件的多层次防护体系，重点分析边缘计算环境下的安全威胁，适合学术会议发表，请给我这篇论文需要的大纲。",
+        "checklist": [
+          {
+            "name": "Technical Depth and Specificity",
+            "criteria_description": "Assesses the level of technical detail and specificity provided in the outline, including mentions of specific protocols, algorithms, standards, attack vectors, and defense mechanisms relevant to IIoT security.",
+            "1-2": "Response is extremely vague with no specific technical elements mentioned. Uses only generic terms without referencing any concrete IIoT security technologies, standards, or methodologies.",
+            "3-4": "Response includes minimal technical specificity with only a few named technologies or standards. Lacks detailed technical components necessary for a scholarly review of IIoT security measures.",
+            "5-6": "Response includes moderate technical detail with some specific protocols, standards, and technologies mentioned. Provides adequate technical foundation but misses opportunities to highlight specific implementation challenges or technical nuances.",
+            "7-8": "Response demonstrates strong technical specificity with numerous relevant protocols, algorithms, standards, and defense mechanisms clearly identified. Technical aspects are well-integrated into the outline structure with appropriate depth.",
+            "9-10": "Response exhibits exceptional technical precision with comprehensive coverage of relevant technologies, protocols, algorithms, and standards. Perfectly balances technical depth with academic presentation, demonstrating expert-level understanding of IIoT security technologies."
+          }
+        ]
+      },
+      {
+        "id": "WB-ENG-02",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "tech-report",
+        "domain1": "Academic & Engineering",
+        "domain2": "Experiments",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "260",
+        "license": "Apache-2.0",
+        "prompt": "请帮我编写一份2000-3000字的电路实验指导书，内容要求如下:\n1. 目标受众是大一工科学生，使用通俗易懂的语言，避免过于专业的术语\n2. 实验步骤要详细到每个接线柱、开关、元器件的具体位置和连接方法\n3. 格式需要包含:实验目的、实验仪器、实验原理、注意事项、实验步骤(分步骤编号)、数据记录表格、实验结果分析等完整章节\n4. 每个步骤都需要配有安全提示和可能出现的常见错误提醒\n5. 需要在关键步骤处配有示意图或接线图\n6. 语言风格应该是规范的实验指导书语气，但同时要有耐心引导的特点\n7. 请特别注意新手容易混淆或操作不当的地方，给出详细的提示",
+        "checklist": [
+          {
+            "name": "语言适应性与清晰度",
+            "criteria_description": "评估指导书语言是否适合大一工科学生理解，是否避免了过于专业的术语，以及表达是否清晰易懂。",
+            "1-2": "充斥专业术语和复杂概念，没有解释，语言晦涩难懂，完全不适合初学者阅读理解。",
+            "3-4": "使用了较多专业术语但解释不足，表达方式复杂，初学者需要额外查询资料才能理解。",
+            "5-6": "基本使用了适合初学者的语言，但部分表述不够清晰，偶尔出现未解释的专业术语。",
+            "7-8": "语言通俗易懂，专业术语有相应解释，表述清晰，少数地方可能需要更简化的表达。",
+            "9-10": "语言极其平易近人且精确，完美平衡了专业性和易读性，所有术语都有浅显解释，表达清晰流畅，初学者无需额外帮助即可完全理解。"
+          }
+        ]
+      },
+      {
+        "id": "WB-ENG-03",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "tech-report",
+        "domain1": "Academic & Engineering",
+        "domain2": "Limitations",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "265",
+        "license": "Apache-2.0",
+        "prompt": "请帮我撰写长度控制在1500字以内的深度学习模型在工程部署时的局限性章节，要求:\n1. 重点阐述算力和内存限制问题,以BERT、GPT等大模型为例说明具体部署挑战\n3. 按照以下结构展开:\n- 模型规模与资源需求的矛盾\n- 典型场景(边缘设备/移动端/服务器)的部署限制\n- 工业界的实际解决方案与取舍\n4. 结合在某互联网公司NLP团队的部署经验,提供具体的优化案例\n5. 参考IEEE期刊论文的limitations部分格式规范",
+        "checklist": [
+          {
+            "name": "IEEE Formatting and Academic Rigor",
+            "criteria_description": "Evaluates adherence to IEEE journal paper limitations section formatting standards and academic rigor in presenting deployment challenges.",
+            "1-2": "No resemblance to academic writing or IEEE formatting conventions. Casual or promotional language without proper technical framing of limitations. No citations or references to support claims.",
+            "3-4": "Minimal academic tone with occasional technical language but lacks the formality and structure of IEEE limitations sections. Few if any references to relevant research or industry benchmarks.",
+            "5-6": "Moderate academic tone that approximates IEEE style but with inconsistencies. Some technical framing of limitations with occasional references to literature or industry standards, though not comprehensive.",
+            "7-8": "Strong academic presentation that largely conforms to IEEE limitations section conventions. Consistent technical framing with appropriate references to relevant research and quantifiable constraints.",
+            "9-10": "Impeccable adherence to IEEE journal paper limitations section formatting with perfect academic tone. Presents deployment limitations with scholarly precision, appropriate citations, technical specificity, and objective analysis of constraints consistent with top-tier academic publications."
+          }
+        ]
+      },
+      {
+        "id": "WB-BIZ-01",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "design-proposal",
+        "domain1": "Finance & Business",
+        "domain2": "Tender Document",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "75",
+        "license": "Apache-2.0",
+        "prompt": "我们是一家中型证券公司，目前有100多家营业部，日均交易量200亿左右。由于现有风控系统已运行8年，存在响应速度慢、功能单一等问题，现需要采购新的交易风控系统。系统要求：1)稳定性方面需要99.99%以上的可用性，支持7×24小时不间断运行，具备完善的容灾备份机制；2)实时监控方面需要毫秒级响应，支持对500万以上客户的同时交易行为进行实时风控；3)功能方面需要覆盖账户资金、交易额度、异常交易、合规监控等全方位风控；4)可扩展性要求能对接现有交易系统、结算系统、CRM系统等；5)预算控制在500万元左右。请帮我撰写一份招标书",
+        "checklist": [
+          {
+            "name": "Technical_Specificity_and_Precision",
+            "criteria_description": "Evaluates the level of technical detail, precision in requirements specification, use of appropriate technical terminology, and quantitative metrics for the risk control system.",
+            "1-2": "Extremely vague specifications with minimal technical terminology; lacks quantifiable metrics for system performance or uses incorrect technical concepts.",
+            "3-4": "Basic technical descriptions but with imprecise language; inconsistent use of metrics; lacks detailed specifications for critical system components.",
+            "5-6": "Adequate technical specificity with appropriate terminology; includes essential metrics but may lack precision in some technical areas or integration specifications.",
+            "7-8": "Strong technical precision with detailed specifications for all major system components; uses appropriate industry terminology and clear quantitative requirements.",
+            "9-10": "Exceptional technical detail with precise specifications for all system aspects; expert use of industry terminology; comprehensive quantitative metrics for performance, capacity, and functionality that demonstrate deep technical understanding."
+          }
+        ]
+      },
+      {
+        "id": "WB-BIZ-02",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "design-proposal",
+        "domain1": "Finance & Business",
+        "domain2": "Recruitment",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "110",
+        "license": "Apache-2.0",
+        "prompt": "写一封600-800字的投资总监猎头邀约信，目标候选人是现任BAT某互联网大厂的资深投资业务负责人。我是某知名投资机构的HR总监，希望基于我方机构在医疗科技领域的专注和优势，吸引对方加入。信件语气要专业且不失诚意，体现对候选人背景的了解和尊重。具体要求：1）开篇要点明是项目合作和人才交流的沟通，避免直接说明挖角意图；2）对目标候选人的履历表示认可，尤其是其在数字化转型和产业互联网领域的经验；3）用谈业务合作和交流的口吻来约见面，避免让对方有压力。行文风格要体现出猎头顾问的专业性，用词讲究且不失温度。",
+        "checklist": [
+          {
+            "name": "Strategic_Approach_Compliance",
+            "criteria_description": "Assesses how well the response follows the specified strategic approach, particularly avoiding direct recruitment language, focusing on collaboration opportunities, and using business cooperation as the entry point.",
+            "1-2": "Directly states recruiting intentions in a transparent way; fails to use the requested indirect approach; makes the recruitment intention immediately obvious and potentially off-putting.",
+            "3-4": "Attempts the indirect approach but inconsistently applies it; includes phrases that too obviously signal recruitment intentions; lacks subtlety in positioning the meeting as business cooperation.",
+            "5-6": "Generally follows the strategic approach with adequate emphasis on collaboration and exchange rather than recruitment; occasional phrases may still telegraph recruitment intentions too directly.",
+            "7-8": "Successfully implements the indirect approach with consistent framing around business cooperation and professional exchange; recruitment intentions remain subtle throughout; creates appropriate pretext for meeting.",
+            "9-10": "Masterfully executes the indirect strategic approach; perfectly positions the communication as genuine business collaboration opportunity; recruitment intentions are present but elegantly veiled; creates compelling rationale for meeting without generating candidate resistance."
+          }
+        ]
+      },
+      {
+        "id": "WB-BIZ-03",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "design-proposal",
+        "domain1": "Finance & Business",
+        "domain2": "Investment Analysis",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "304",
+        "license": "Apache-2.0",
+        "prompt": "请为我撰写一篇面向35-45岁中产阶层投资者的理财咨询建议书，就50万资金的稳健型投资组合配置方案提供详细分析。具体需要包含:\n1. 以对话开场,体现对投资者风险偏好和理财目标的了解\n2. 分析当前宏观经济形势及主要投资品种的风险收益特征\n3. 根据分散投资原则,详细说明基金(包括股票型、债券型、货币型等)、国债、企业债及其他固收产品的具体配置比例建议\n4. 每类资产的具体产品推荐及购买渠道建议\n5. 定期检视和再平衡的操作建议\n6. 风险提示及免责声明\n行文风格要体现专业性的同时注重可读性,避免过多专业术语,适合向客户当面陈述或以咨询报告形式呈现",
+        "checklist": [
+          {
+            "name": "专业性与可读性平衡",
+            "criteria_description": "评估回答是否在保持金融专业性的同时确保可读性，适合向35-45岁中产阶层客户陈述，避免过多专业术语。",
+            "1-2": "要么过于专业化使用大量难懂术语，要么过于简化缺乏专业性，完全不符合目标受众的理解水平。",
+            "3-4": "存在明显的专业术语解释不足问题，或表述过于复杂/过于简单，不符合中产阶层客户的认知需求。",
+            "5-6": "保持了基本的专业性，但在术语解释和表达方式上偶有不足，部分内容可能难以被非专业人士完全理解。",
+            "7-8": "很好地平衡了专业性与可读性，专业术语都有适当解释，表述清晰，大部分内容易于理解，适合目标受众。",
+            "9-10": "完美平衡专业深度与表达清晰度，专业概念解释通俗易懂，用词精准，行文流畅，非常适合35-45岁中产阶层客户阅读理解，既体现专业权威又亲和易懂。"
+          }
+        ]
+      },
+      {
+        "id": "WB-LIT-01",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "article-narrative",
+        "domain1": "Literature & Arts",
+        "domain2": "Prose",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "175",
+        "license": "Apache-2.0",
+        "prompt": "以一位在胡同长大、现已移居他处的北京人视角，写一篇关于老城区胡同生活的怀旧散文。内容需包含：1)清晨听到的各种叫卖声(如卖豆汁、糖葫芦等)；2)邻里间串门聊天、晒太阳下棋的场景；3)童年与小伙伴们在胡同里玩儿老北京传统游戏的回忆(如踢毽子、滚铁环等)；4)胡同里四季变换的景致；5)至少一件难忘的具体事件或场景(如走亲戚、过年等)。字数要求2000字左右，分4-5个自然段，语言要朴实细腻，多用感官描写，穿插适量老北京方言。行文结构上要求开头点明'记忆'或'怀念'等主题，结尾呼应开头，形成完整闭环。",
+        "checklist": [
+          {
+            "name": "北京方言与语言风格的应用",
+            "criteria_description": "评估散文中老北京方言的使用频率、准确性及其与整体朴实细腻的语言风格的融合程度。",
+            "1-2": "没有使用任何北京方言，或方言使用严重不当，语言风格干瘪乏味，缺乏朴实细腻的特质。",
+            "3-4": "使用了极少量北京方言，且有不准确之处，语言风格单一，缺乏生活气息，朴实细腻的效果未能体现。",
+            "5-6": "适量使用了基本准确的北京方言，语言风格有一定朴实细腻的特点，但方言与叙事的融合不够自然，感染力一般。",
+            "7-8": "恰当地使用了较多准确的北京方言，语言风格朴实细腻，方言与整体叙事融合自然，能有效增强文章的地域特色和感染力。",
+            "9-10": "巧妙地穿插了丰富且地道的老北京方言，完美融入朴实细腻的叙事风格中，方言使用既不生硬也不刻意，极大增强了文章的北京风情和情感表达，令人身临其境。"
+          }
+        ]
+      },
+      {
+        "id": "WB-LIT-02",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "article-narrative",
+        "domain1": "Literature & Arts",
+        "domain2": "Novel Manuscript",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "183",
+        "license": "Apache-2.0",
+        "prompt": "请以第一人称视角写一个末世小说片段，描写一个30岁程序员在废墟城市中求生的场景，要体现以下要素：1. 具体描写主角在废弃写字楼中搜寻食物和生存物资的过程；2. 通过环境细节描写(如断壁残垣、杂草丛生、锈蚀的汽车等)烘托荒凉气氛；3. 要展现主角在面对危险时的心理活动，以及对过去生活的怀念；",
+        "checklist": [
+          {
+            "name": "First-Person Perspective Adherence",
+            "criteria_description": "Evaluates how consistently and effectively the narrative maintains a first-person perspective throughout the post-apocalyptic story segment, with appropriate use of 'I' statements and personal reflections.",
+            "1-2": "Completely fails to use first-person perspective, written entirely in third-person or inconsistent viewpoints that disregard the query requirements.",
+            "3-4": "Attempts first-person narration but frequently lapses into other perspectives or uses awkward phrasing that undermines the immersive quality of the first-person experience.",
+            "5-6": "Maintains first-person perspective throughout most of the narrative with occasional inconsistencies or moments where the voice feels inauthentic to a 30-year-old programmer.",
+            "7-8": "Consistently uses first-person perspective with convincing internal monologue and thoughts appropriate to the character's background as a programmer, creating an immersive experience with minor stylistic issues.",
+            "9-10": "Masterfully employs first-person perspective throughout, creating a deeply immersive and authentic narrative voice that perfectly captures the thoughts, emotions, and observations of a 30-year-old programmer in a post-apocalyptic setting."
+          }
+        ]
+      },
+      {
+        "id": "WB-LIT-03",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "article-narrative",
+        "domain1": "Literature & Arts",
+        "domain2": "Video Script",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "197",
+        "license": "Apache-2.0",
+        "prompt": "为毕加索《格尔尼卡》制作一个面向高中生及普通艺术爱好者的10分钟视频解读脚本。内容要求：1) 以1937年4月26日格尔尼卡轰炸事件为切入点，详细介绍创作背景；2) 分析画作主要元素(包括黑白配色、母子形象、公牛、灯泡等符号)的象征意义；3) 讲述画作对反战艺术的影响。",
+        "checklist": [
+          {
+            "name": "教育适应性",
+            "criteria_description": "评估脚本内容是否适合高中生及普通艺术爱好者的认知水平，包括术语解释、概念难度和表达清晰度。",
+            "1-2": "内容晦涩难懂，充斥未解释的专业术语，难度远超目标受众，或过于简单幼稚，无法提供有意义的艺术知识。",
+            "3-4": "存在多处专业概念未适当解释，整体难度不均衡，部分内容对目标受众过于复杂或过于基础，缺乏有效的知识递进。",
+            "5-6": "基本适合目标受众，大部分术语有解释，但解释深度和引导性不足，某些概念讲解不够生动或难以理解，教育效果一般。",
+            "7-8": "内容设计良好，术语解释清晰，概念难度适中，能引导观众理解复杂艺术概念，仅有少数部分可能需要进一步调整以优化理解。",
+            "9-10": "完美平衡艺术深度与受众理解能力，术语解释精准且易懂，复杂概念通过生动比喻和循序渐进的方式呈现，能激发学习兴趣并提供深度知识，同时保持内容可及性。"
+          }
+        ]
+      },
+      {
+        "id": "WB-MKT-01",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "article-narrative",
+        "domain1": "Advertising & Marketing",
+        "domain2": "Marketing Commentary",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "249",
+        "license": "Apache-2.0",
+        "prompt": "请为一个刚上线的瑜伽APP撰写20条用户评价。评论长度在30-80字之间，语气要自然随意，避免过于官方。重点突出课程质量、操作便捷、互动性强等方面。",
+        "checklist": [
+          {
+            "name": "Stylistic Naturalism",
+            "criteria_description": "Assesses how well the reviews capture casual, non-corporate language styles with appropriate variety in expression, vocabulary, and sentence structure.",
+            "1-2": "Reviews use extremely formal, corporate-sounding language throughout, with identical sentence structures, promotional jargon, and no colloquial expressions that actual users would employ.",
+            "3-4": "Reviews show limited stylistic variation with predominantly formal language, few colloquialisms, and repetitive sentence patterns that make multiple reviews sound like they came from the same person.",
+            "5-6": "Reviews contain some casual language elements mixed with formal expressions, showing moderate variety in sentence structure but still lacking the full range of natural user speech patterns.",
+            "7-8": "Reviews demonstrate good stylistic variety with predominantly casual language, varied sentence structures, and appropriate colloquialisms, though occasional phrases may still sound slightly scripted.",
+            "9-10": "Reviews perfectly capture diverse casual user voices with natural colloquialisms, varied emotional expressions, authentic sentence fragments, conversational interjections, and the imperfect but genuine language patterns of real app users."
+          }
+        ]
+      },
+      {
+        "id": "WB-MKT-02",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "article-narrative",
+        "domain1": "Advertising & Marketing",
+        "domain2": "Brand Story",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "250",
+        "license": "Apache-2.0",
+        "prompt": "请帮我撰写一个奶茶品牌故事，主人公是一位90后年轻创业者。需要体现以下要素：1)从大学时代开始对茶饮的热爱，在校期间多次尝试研发茶饮配方；2)毕业后放弃高薪工作选择创业的决心与挑战；3)为寻找优质茶叶原料走访全国产茶区域的经历；4)在创业初期遭遇的3-4个具体困难(如选址、人才、资金等)以及克服方式；5)坚持每天试喝新品、亲自把关品质的细节；6)品牌从0到1的成长历程，突出对年轻消费者的理解。文风要生动有温度，能引起90后群体共鸣，突出创业路上的拼搏精神和对品质的执着。字数要求1000字左右。",
+        "checklist": [
+          {
+            "name": "文风与情感表达",
+            "criteria_description": "评估文章的语言风格是否生动有温度，是否成功表达了创业精神和品质执着的情感。",
+            "1-2": "语言干瘪乏味，缺乏任何情感温度，未能表达创业精神和品质追求，阅读体验极差。",
+            "3-4": "语言平淡，情感表达不足，创业精神和品质执着的主题表现模糊，难以打动读者。",
+            "5-6": "语言基本流畅，有一定情感温度，能表达创业精神和品质追求，但表现力和感染力一般。",
+            "7-8": "语言生动，情感表达自然真诚，较好地展现了创业精神和品质执着，能引起读者情感共鸣。",
+            "9-10": "语言极其生动富有感染力，情感表达深刻而真挚，完美展现创业路上的拼搏精神和对品质的执着追求，文风温暖动人，能强烈打动读者并留下深刻印象。"
+          }
+        ]
+      },
+      {
+        "id": "WB-MKT-03",
+        "track": "writingbench_zh_drafting",
+        "task_mode": "drafting",
+        "target_genre": "article-narrative",
+        "domain1": "Advertising & Marketing",
+        "domain2": "Travel Guide",
+        "source_dataset": "X-PLUG/WritingBench (style_subset_C)",
+        "source_id": "438",
+        "license": "Apache-2.0",
+        "prompt": "请帮我写一篇适合65-75岁身体状况良好、习惯早睡早起的老年夫妇北京5日游攻略。行程安排要以每天不超过2-3个景点为宜，上午9点后出发，下午4点前返回酒店。需详细说明:1)各景点间的无障碍通道、电梯、休息座椅等设施信息；2)适合老年人的传统京味餐厅推荐(需包含轻淡口味选项)；3)各景点附近的休息场所(如茶馆、公园)；4)建议乘坐地铁/公交时避开早晚高峰的具体时间；5)特别标注全程需要爬坡或久站的景点，并提供替代方案。",
+        "checklist": [
+          {
+            "name": "Travel Plan Suitability for Elderly",
+            "criteria_description": "Evaluates how well the itinerary is tailored to 65-75 year old travelers with good health but requiring age-appropriate considerations. Assesses if the plan respects the timing constraints (9am departure, 4pm return) and limits activities to 2-3 attractions per day.",
+            "1-2": "Completely ignores elderly needs with excessive daily activities, inappropriate timing, and physically demanding schedule that would exhaust even younger travelers.",
+            "3-4": "Partially considers elderly needs but regularly exceeds daily attraction limits or timing constraints; schedule remains too ambitious with inadequate rest periods.",
+            "5-6": "Generally adheres to the requested timing and attraction limits but lacks consistent consideration of pacing needs specific to the elderly demographic.",
+            "7-8": "Well-designed itinerary that consistently respects timing constraints and attraction limits while demonstrating awareness of elderly travelers' needs with appropriate pacing.",
+            "9-10": "Exemplary itinerary perfectly calibrated for elderly travelers with optimal daily scheduling, thoughtful pacing between attractions, and meticulous attention to the specified constraints while maximizing enjoyment."
+          }
+        ]
+      }
+    ]
+  }
+}

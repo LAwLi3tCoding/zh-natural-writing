@@ -57,11 +57,30 @@ class TestEvalMetrics(unittest.TestCase):
         rew_b = (
             "高峰期占用 41.6 GB。\n\n"
             "### 建议删除（待确认）\n"
-            "1. 原文：“在当今时代背景下，缓存稳定性至关重要。” — 理由：空洞开场。\n"
+            "1. 原文：“在当今时代背景下，缓存稳定性至关重要。”——理由：空洞开场。\n"
             "2. 第二条核对项示例。\n"
         )
         res_b = evaluate_pair(orig_b, rew_b, scope="bounded")
         self.assertTrue(res_b["passed"], f"Unexpected bounded appendix false positive: {res_b['hard_failures']}")
+
+    def test_number_formatting_normalization_and_double_backtick_inline_code(self) -> None:
+        orig = "峰值约 3000 QPS，成功率 85%，运行 ``echo `date` `` 检查。"
+        rew = "峰值约 3,000 QPS，成功率 85 %，运行 ``echo `date` `` 检查。"
+        res = evaluate_pair(orig, rew, scope="in-place")
+        self.assertTrue(res["passed"], f"Unexpected formatting false positive: {res['hard_failures']}")
+
+        bad_code_rew = "峰值约 3,000 QPS，成功率 85%，运行 ``echo `time` `` 检查。"
+        res_bad = evaluate_pair(orig, bad_code_rew, scope="in-place")
+        self.assertFalse(res_bad["passed"])
+        self.assertTrue(any("行内代码丢失" in f for f in res_bad["hard_failures"]))
+
+    def test_inplace_sentence_drop_emits_advisory(self) -> None:
+        orig = "第一句交代背景事实，包含核心服务路径与端口约束。第二句交代监控阈值与恢复指标。"
+        rew = "第一句交代背景事实，包含核心服务路径与端口约束以及监控阈值与恢复指标。"
+        res = evaluate_pair(orig, rew, scope="in-place")
+        self.assertEqual(res["original_sentences"], 2)
+        self.assertEqual(res["rewritten_sentences"], 1)
+        self.assertTrue(any("句数减少" in a for a in res["advisories"]))
 
 
 if __name__ == "__main__":

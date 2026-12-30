@@ -10,11 +10,17 @@ class TestSkillStructure(unittest.TestCase):
     def test_skill_md_exists_and_line_limit(self) -> None:
         skill_md = ROOT / "SKILL.md"
         self.assertTrue(skill_md.is_file(), "SKILL.md must exist at repository root")
-        lines = skill_md.read_text(encoding="utf-8").splitlines()
+        text = skill_md.read_text(encoding="utf-8")
+        lines = text.splitlines()
         self.assertLessEqual(
             len(lines),
             220,
             f"SKILL.md has {len(lines)} lines, exceeding the 220-line progressive-disclosure budget",
+        )
+        self.assertLessEqual(
+            len(text),
+            6500,
+            f"SKILL.md has {len(text)} chars, exceeding the 6500-char active-attention density budget",
         )
 
     def test_skill_frontmatter_fields(self) -> None:
@@ -58,6 +64,16 @@ class TestSkillStructure(unittest.TestCase):
             self.assertIn(key, data)
             self.assertIsInstance(data[key], list)
             self.assertGreater(len(data[key]), 0)
+
+    def test_skill_md_self_lint_has_zero_errors(self) -> None:
+        import sys
+
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from lint_zh import lint_text
+
+        content = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        errors = [f for f in lint_text(content) if f.severity == "error"]
+        self.assertEqual(errors, [], f"SKILL.md must have 0 lint_zh errors: {errors}")
 
 
 if __name__ == "__main__":

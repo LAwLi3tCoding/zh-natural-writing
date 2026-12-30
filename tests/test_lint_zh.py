@@ -102,6 +102,12 @@ msg = "做为阀值...3百"
         self.assertIn("DEAI-LONG-ATTR", ids)
         self.assertIn("TRANS-LITERAL", ids)
 
+        shell_ids = self._rule_ids("在当前数字化转型的背景下，随着大模型技术的快速发展，这在某种程度上改变了团队协作。")
+        self.assertEqual(shell_ids.count("TRANS-LITERAL"), 3)
+
+        nominal_ids = self._rule_ids("排障所需的时间很长，且在一个人的上下文里难以避免发生数据损坏的情况，请求需具备幂等性。")
+        self.assertEqual(nominal_ids.count("TRANS-LITERAL"), 4)
+
     def test_honorific_and_indirect_qmark_warnings(self) -> None:
         text = "我向贵司垂询接口方案，我定当鼎力相助。我也不清楚配置为什么会失效？"
         ids = self._rule_ids(text)
@@ -178,6 +184,74 @@ msg = "做为阀值...3百"
         self.assertIn("GRAM-BLEND-01", self._rule_ids("这份报告大约 10 页左右。"))
         self.assertIn("NUM-LOGIC-01", self._rule_ids("优化后平均耗时缩小了 3 倍。"))
         self.assertIn("TYPO-PUNCT-ENUM", self._rule_ids("例如“甲”、“乙”两种写法。"))
+        self.assertNotIn("TYPO-PUNCT-ENUM", self._rule_ids("覆盖新闻（3）、文学（3）、社媒（3）三类样本。"))
+
+    def test_table_cells_and_multiline_html_comments_have_no_false_positive(self) -> None:
+        doc = """| 错误 | 改法 A | 改法 B |
+|---|---|---|
+| 举例 | 原因是…… | 是由……造成的 |
+| 概数 | 大约…… | ……左右 |
+
+<!--
+多行注释里的原因是算法造成的，阀值，3百个，必须完全忽略。
+-->
+
+正常中文说明。
+"""
+        self.assertEqual(lint_text(doc), [])
+
+    def test_bold_period_only_flags_leadin_and_fullspace_flags(self) -> None:
+        self.assertEqual(
+            [f for f in lint_text("核心铁律：**宁留一点模板感，不造半个假事实。** 改写先保真。") if f.rule_id == "STYLE-BOLD-PERIOD"],
+            [],
+        )
+        self.assertEqual(
+            [f for f in lint_text("**优先查清那 3 秒花在了哪里。** 如果是资源竞争导致的偶发慢请求，再另行处理。") if f.rule_id == "STYLE-BOLD-PERIOD"],
+            [],
+        )
+        self.assertIn("STYLE-BOLD-FULLSPACE", self._rule_ids("- **核心能力**\u3000支持本地存储。"))
+
+    def test_single_em_dash_pct_between_and_corner_quotes(self) -> None:
+        self.assertIn("TYPO-DASH-SINGLE", self._rule_ids("时间 10:00 — 服务已恢复。"))
+        self.assertNotIn("TYPO-DASH-SINGLE", self._rule_ids("按 GB/T 15834—2011 标点规范执行。"))
+        self.assertNotIn("TYPO-DASH-SINGLE", self._rule_ids("汉语注重话题—说明结构。"))
+        self.assertNotIn("TYPO-DASH-SINGLE", self._rule_ids("| — 自然度 | 4.60 |"))
+        self.assertIn("NUM-PCT-RANGE", self._rule_ids("命中率维持在 5.3%～9.8% 之间。"))
+        self.assertIn("TYPO-QUOTE-CORNER", self._rule_ids("这里全部使用了「直角引号」。"))
+
+    def test_activated_whitelist_tech_case_ctx_buzzwords_and_dedup(self) -> None:
+        ids = self._rule_ids("我们把服务部署在 github 上，使用 postgresql 和 grpc 通信。")
+        self.assertEqual(ids.count("TYPO-TECH-CASE"), 3)
+        self.assertNotIn("TYPO-TECH-CASE", self._rule_ids("部署在 GitHub 上，使用 PostgreSQL 和 gRPC 通信。"))
+
+        # Longest-first buzzword dedup: 全链路赋能 should only trigger once, not again for 赋能
+        buzz_ids = self._rule_ids("本次升级实现全链路赋能。")
+        self.assertEqual(buzz_ids.count("DEAI-BUZZWORD"), 1)
+
+        # Tier 2 context-dependent buzzwords: 1 hit is fine, >=2 in short line warns
+        self.assertNotIn("DEAI-CTX-BUZZWORD", self._rule_ids("告警系统需要形成检测与止损闭环。"))
+        self.assertIn("DEAI-CTX-BUZZWORD", self._rule_ids("围绕核心场景打通全链路闭环体系，对齐颗粒度。"))
+
+    def test_cli_supports_directory_and_fail_on_warning(self) -> None:
+        import io
+        import tempfile
+        from contextlib import redirect_stdout
+        from lint_zh import main as lint_main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p / "clean.md").write_text("这是干净的中文说明。\n", encoding="utf-8")
+            (p / "warn.md").write_text("真正的壁垒不是工具，而是判断。\n", encoding="utf-8")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc_err = lint_main([str(p)])
+            self.assertEqual(rc_err, 0)
+            self.assertIn("TOTAL (2 files, PASS)", buf.getvalue())
+
+            buf2 = io.StringIO()
+            with redirect_stdout(buf2):
+                rc_warn = lint_main([str(p), "--fail-on", "warning"])
+            self.assertEqual(rc_warn, 2)
 
 
 if __name__ == "__main__":

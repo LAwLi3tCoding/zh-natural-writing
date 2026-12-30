@@ -2,7 +2,7 @@
 
 [![Version](https://img.shields.io/badge/version-v1.3-blue.svg)](https://github.com/LAwLi3tCoding/zh-natural-writing/releases/tag/v1.3)
 [![Python](https://img.shields.io/badge/python-3.9%2B%20stdlib%20only-3776AB.svg)](scripts/lint_zh.py)
-[![Tests](https://img.shields.io/badge/tests-25%2F25%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-36%2F36%20passing-brightgreen.svg)](tests/)
 [![Benchmark](https://img.shields.io/badge/benchmark-100%20questions-orange.svg)](docs/EVALUATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -96,7 +96,7 @@ flowchart LR
     A["输入任务或原稿"] --> B["先看需不需要改<br/>好稿直接放行 / 合同条款不乱改"]
     B --> C["按场景选路<br/>模式 × 体裁 × 修改范围"]
     C --> D{"任务复杂度"}
-    D -- "日常问答 / 邮件 / 短译文 / README" --> E["直接出稿<br/>只读 110 行 SKILL.md"]
+    D -- "日常问答 / 邮件 / 短译文 / README" --> E["直接出稿<br/>只读 73 行 SKILL.md"]
     D -- "长文有界改写 / 复杂 RFC / 精校" --> F["按需翻查<br/>补读 1–2 份 references/"]
     E --> G["两遍自查<br/>先核事实边界，再顺节奏标点"]
     F --> G
@@ -109,7 +109,7 @@ flowchart LR
 1. **事实和安全排第一**：改写时绝不编造数字、改写原话、篡改“可能/必然”的确定度，也不许删掉 `❌ / ✅ / ⚠️` 这类警示符号。事实保真优先于一切文风规则。
 2. **先看原稿好不好，别手痒硬改**：遇到“帮我看看有没有 AI 味并润色一下”，先判断原稿本身是不是已经写得自然扎实。如果是，直接建议放行，不为了显得干了活硬把好句子改平。遇到正式合同条款要求改大白话，明确拒绝动正文，只另附白话要点。
 3. **四类体裁分开写，不搞一刀切**：把日常对话、技术报告与开源文档、方案周报与对外公告、观点科普与散文拆成四套规矩。该分节的复盘、PRD、急救清单和公告必须给清标题和加粗锚点，3 句话能答清的问答就用自然段直接说。
-4. **主文件压在 110 行，机械问题交给脚本**：`v0.7`/`v0.8` 的回滚经验说明，规则写太密会分散模型注意力，删太狠又会漏硬错。现在 [SKILL.md](SKILL.md) 保持 110 行，复杂场景才去翻 `references/` 里的对应文档，语病、杂糅、引号混用和常见英文假朋友直接用 Python 脚本拦下来。
+4. **主文件精简到 73 行，用词与语序前置、负面清单交给脚本**：`v0.7`/`v0.8` 的回滚经验与指令衰减研究都指向同一件事——把几十条禁词硬塞进主提示词既稀释注意力，又会引发“粉红大象”反噬和无菌干瘪感。现在 [SKILL.md](SKILL.md) 压到 73 行（约 5.6 千字），将用词与语序 6 条硬律（时间因果顺推、拆“的”字条件定语、句末焦点与长短气口、砍抽象名词尾巴、破半熟直译、反平衡腔）前置为主战场，复杂体裁细则按需翻 `references/`，机械语病、杂糅、引号、专名大小写与黑话聚集交给 Python 脚本拦下来。
 
 ---
 
@@ -129,7 +129,7 @@ ln -s "$(pwd)" ~/.agents/skills/zh-natural-writing
 
 ### 2. 塞进 GPT / Grok Bot 的 System Prompt
 
-如果用的 bot 不支持读 Skill 目录，把 [SKILL.md](SKILL.md) 整份贴进系统提示词就行。常规问答、周报、邮件、README 和短段翻译靠这 110 行就能覆盖，写长文精校或复杂 RFC 时再把 `references/` 里对应文件一起喂进去。
+如果用的 bot 不支持读 Skill 目录，把 [SKILL.md](SKILL.md) 整份贴进系统提示词就行。常规问答、周报、邮件、README 和短段翻译靠这 73 行就能覆盖，写长文精校或复杂 RFC 时再把 `references/` 里对应文件一起喂进去。
 
 ### 3. 常见用法
 
@@ -148,11 +148,12 @@ ln -s "$(pwd)" ~/.agents/skills/zh-natural-writing
 ### `scripts/lint_zh.py`：检查语病、标点、翻译腔和伪口语
 
 ```bash
-# 按默认简体中文规范（zh-standard）检查单个文件或目录
+# 按默认简体中文规范（zh-standard）检查单个文件、多个文件或整个目录
 python3 scripts/lint_zh.py path/to/doc.md
+python3 scripts/lint_zh.py docs/
 
-# 输出 JSON，方便接进 CI 或让 Agent 自动修
-python3 scripts/lint_zh.py path/to/doc.md --format json
+# 输出 JSON，方便接进 CI 或让 Agent 自动修（可用 --fail-on warning 把警告升格为门禁）
+python3 scripts/lint_zh.py path/to/doc.md --format json --fail-on warning
 
 # 切到严格国标档（gb-publish），或连引用块一起查
 python3 scripts/lint_zh.py path/to/doc.md --profile gb-publish --check-quotes
@@ -180,7 +181,7 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 
 ```text
 zh-natural-writing/
-├── SKILL.md                                 # 主控规则与体裁路由（110 行）
+├── SKILL.md                                 # 主控规则、用词语序硬律与体裁路由（73 行）
 ├── references/                              # 7 份按需读取的专项细则
 │   ├── 01-fidelity-and-spans.md             # 事实保真、安全符号保护与无出处数据处理
 │   ├── 02-genre-matrix.md                   # 四类体裁、开源文档与技术写作细则
@@ -196,7 +197,7 @@ zh-natural-writing/
 │   └── eval_metrics.py                      # 改写前后保真与指标对比脚本
 ├── docs/
 │   └── EVALUATION.md                        # 100 题基准、11 轮迭代与真人定标评测报告
-├── tests/                                   # 25 项单测与防误杀阴性对照集
+├── tests/                                   # 36 项单测、防误杀阴性集与 48 题公开补充基准
 └── LICENSE                                  # MIT License
 ```
 

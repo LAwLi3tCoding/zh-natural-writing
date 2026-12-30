@@ -140,6 +140,7 @@ def mask_markdown_lines(text: str, check_quotes: bool = False) -> list[str]:
     fence_char = ""
     fence_len = 0
     in_math_block = False
+    in_html_comment = False
     in_disable_block = False
     disable_next_line = False
 
@@ -215,6 +216,26 @@ def mask_markdown_lines(text: str, check_quotes: bool = False) -> list[str]:
             masked_lines.append(" " * len(line))
             continue
 
+        # Multi-line HTML comments <!-- ... -->
+        if in_html_comment:
+            close_idx = line.find("-->")
+            if close_idx == -1:
+                masked_lines.append(" " * len(line))
+                continue
+            in_html_comment = False
+            after = " " * (close_idx + 3) + line[close_idx + 3 :]
+            masked_lines.append(_mask_inline_markdown(after))
+            continue
+
+        # Check for unclosed HTML comment opening on this line (outside inline code)
+        code_masked = _mask_inline_code(line)
+        open_idx = code_masked.rfind("<!--")
+        if open_idx != -1 and code_masked.find("-->", open_idx + 4) == -1:
+            in_html_comment = True
+            prefix = line[:open_idx]
+            masked_lines.append(_mask_inline_markdown(prefix) + " " * (len(line) - open_idx))
+            continue
+
         # Markdown reference link definitions: [id]: https://...
         if re.match(r"^\s{0,3}\[[^\]]+\]:\s+\S+", line):
             masked_lines.append(" " * len(line))
@@ -242,21 +263,21 @@ def mask_markdown_lines(text: str, check_quotes: bool = False) -> list[str]:
 
 # Compiled deterministic rule tables
 BLEND_PATTERNS: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"原因是[^，。；！？\n]{1,30}(?:造成的|所致)"), "句式杂糅：保留“原因是……”或改用“是由……造成的/所致”"),
-    (re.compile(r"是因为[^，。；！？\n]{1,30}的原因"), "句式杂糅：保留“是因为……”或改用“原因是……”"),
-    (re.compile(r"是由于[^，。；！？\n]{1,30}的结果"), "句式杂糅：保留“是由于……”或改用“是……的结果”"),
-    (re.compile(r"本着[^，。；！？\n]{1,20}为原则"), "句式杂糅：改用“本着……的原则”或“以……为原则”"),
-    (re.compile(r"(?:是为了[^，。；！？\n]{1,20}为目的|目的旨在)"), "句式杂糅：保留“是为了/旨在……”或改用“以……为目的”"),
-    (re.compile(r"围绕以[^，。；！？\n]{1,20}为中心"), "句式杂糅：改用“围绕……中心”或“以……为中心”"),
-    (re.compile(r"(?:大多以[^，。；！？\n]{1,20}为主|以[^，。；！？\n]{1,20}为主组成)"), "句式杂糅：改用“大多是……”或“以……为主”"),
-    (re.compile(r"成分是[^，。；！？\n]{1,20}配制而成的"), "句式杂糅：改用“主要成分是……”或“是由……配制而成的”"),
-    (re.compile(r"对于[^，。；！？\n]{1,25}问题上"), "句式杂糅：改用“对于……问题”或“在……问题上”"),
-    (re.compile(r"(?:由于|经过)[^，。；！？\n]{1,25}(?:条件|情况|背景|环境|前提)下"), "句式杂糅：改用“由于/经过……”或“在……下”"),
-    (re.compile(r"(?:出于|关键在于)[^，。；！？\n]{1,20}决定的"), "句式杂糅：保留“出于/关键在于……”或改用“是由……决定的”"),
-    (re.compile(r"借口[^，。；！？\n]{1,20}为名"), "句式杂糅：改用“借口……”或“以……为名”"),
-    (re.compile(r"靠的是[^，。；！？\n]{1,20}取得的"), "句式杂糅：改用“靠的是……”或“是……取得的”"),
-    (re.compile(r"关键在于[^，。；！？\n]{1,25}是十分重要的"), "句式杂糅：保留“关键在于……”或删去“关键在于”"),
-    (re.compile(r"大约[^，。；！？\n]{1,12}左右"), "成分赘余：“大约”与“左右”保留其一"),
+    (re.compile(r"原因是[^，。；！？|\n]{1,30}(?:造成的|所致)"), "句式杂糅：保留“原因是……”或改用“是由……造成的/所致”"),
+    (re.compile(r"是因为[^，。；！？|\n]{1,30}的原因"), "句式杂糅：保留“是因为……”或改用“原因是……”"),
+    (re.compile(r"是由于[^，。；！？|\n]{1,30}的结果"), "句式杂糅：保留“是由于……”或改用“是……的结果”"),
+    (re.compile(r"本着[^，。；！？|\n]{1,20}为原则"), "句式杂糅：改用“本着……的原则”或“以……为原则”"),
+    (re.compile(r"(?:是为了[^，。；！？|\n]{1,20}为目的|目的旨在)"), "句式杂糅：保留“是为了/旨在……”或改用“以……为目的”"),
+    (re.compile(r"围绕以[^，。；！？|\n]{1,20}为中心"), "句式杂糅：改用“围绕……中心”或“以……为中心”"),
+    (re.compile(r"(?:大多以[^，。；！？|\n]{1,20}为主|以[^，。；！？|\n]{1,20}为主组成)"), "句式杂糅：改用“大多是……”或“以……为主”"),
+    (re.compile(r"成分是[^，。；！？|\n]{1,20}配制而成的"), "句式杂糅：改用“主要成分是……”或“是由……配制而成的”"),
+    (re.compile(r"对于[^，。；！？|\n]{1,25}问题上"), "句式杂糅：改用“对于……问题”或“在……问题上”"),
+    (re.compile(r"(?:由于|经过)[^，。；！？|\n]{1,25}(?:条件|情况|背景|环境|前提)下"), "句式杂糅：改用“由于/经过……”或“在……下”"),
+    (re.compile(r"(?:出于|关键在于)[^，。；！？|\n]{1,20}决定的"), "句式杂糅：保留“出于/关键在于……”或改用“是由……决定的”"),
+    (re.compile(r"借口[^，。；！？|\n]{1,20}为名"), "句式杂糅：改用“借口……”或“以……为名”"),
+    (re.compile(r"靠的是[^，。；！？|\n]{1,20}取得的"), "句式杂糅：改用“靠的是……”或“是……取得的”"),
+    (re.compile(r"关键在于[^，。；！？|\n]{1,25}是十分重要的"), "句式杂糅：保留“关键在于……”或删去“关键在于”"),
+    (re.compile(r"大约[^，。；！？|\n]{1,12}左右"), "成分赘余：“大约”与“左右”保留其一"),
 ]
 
 HIGH_CONF_TYPOS: list[tuple[re.Pattern[str], str]] = [
@@ -275,10 +296,10 @@ HIGH_CONF_TYPOS: list[tuple[re.Pattern[str], str]] = [
 ]
 
 ANTITHESIS_PATTERNS: list[re.Pattern[str]] = [
-    re.compile(r"不是[^，。！？；\n]{1,25}[，,]?\s*而是"),
-    re.compile(r"并非[^，。！？；\n]{1,25}[，,]?\s*而是"),
-    re.compile(r"与其说[^，。！？；\n]{1,25}[，,]?\s*不如说"),
-    re.compile(r"表面[^，。！？；\n]{1,20}[，,]?\s*实则"),
+    re.compile(r"不是[^，。！？；|\n]{1,25}[，,]?\s*而是"),
+    re.compile(r"并非[^，。！？；|\n]{1,25}[，,]?\s*而是"),
+    re.compile(r"与其说[^，。！？；|\n]{1,25}[，,]?\s*不如说"),
+    re.compile(r"表面[^，。！？；|\n]{1,20}[，,]?\s*实则"),
 ]
 
 CONFUSE_PATTERNS: list[tuple[re.Pattern[str], str]] = [
@@ -286,26 +307,26 @@ CONFUSE_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"正在制定"), "易混词提示：草拟商讨过程通常用“制订”，已出台结果用“制定”"),
     (re.compile(r"窜改"), "易混词提示：“窜改”针对文字/账目/数据，“篡改”针对历史/理论/政策实质"),
     (
-        re.compile(r"(?:机密|秘密|隐私|密钥|密码|信息|数据|账号|客户资料|源码)[^，。；！？\n]{0,4}泄漏|泄漏[^，。；！？\n]{0,4}(?:机密|秘密|隐私|密钥|密码|信息|数据|账号|资料)"),
+        re.compile(r"(?:机密|秘密|隐私|密钥|密码|信息|数据|账号|客户资料|源码)[^，。；！？|\n]{0,4}泄漏|泄漏[^，。；！？|\n]{0,4}(?:机密|秘密|隐私|密钥|密码|信息|数据|账号|资料)"),
         "易混词提示：机密/隐私/密钥/数据外传应写作“泄露”（“泄漏”用于内存/句柄/液气漏出）",
     ),
     (re.compile(r"登陆(?:系统|账号|后台|控制台|平台|页面)"), "易混词提示：进入系统/账号应写作“登录”"),
     (re.compile(r"基于《[^》]+》"), "搭配提示：法规/制度/标准等硬性依据通常用“根据”而非“基于”"),
-    (re.compile(r"^#*\s*对于[^，。\n]{2,30}的通知"), "搭配提示：通知/文档标题限定主题通常用“关于”而非“对于”"),
+    (re.compile(r"^#*\s*对于[^，。|\n]{2,30}的通知"), "搭配提示：通知/文档标题限定主题通常用“关于”而非“对于”"),
 ]
 
 HONORIFIC_PATTERNS: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"向[^，。；！？\n]{1,10}垂询"), "敬谦辞误用：“垂询”为敬辞（对方询问己方），己方询问对方应改用“咨询/询问”"),
+    (re.compile(r"向[^，。；！？|\n]{1,10}垂询"), "敬谦辞误用：“垂询”为敬辞（对方询问己方），己方询问对方应改用“咨询/询问”"),
     (re.compile(r"(?:我|本人|我们|我司)(?:一定|定当|将|会)鼎力相助"), "敬谦辞误用：“鼎力相助”为敬辞（用于请托或感谢对方），自称应改用“全力协助/尽力支持”"),
     (re.compile(r"(?:我的|本人)(?:令尊|令堂|令郎|令爱)"), "敬谦辞误用：“令”字族专称对方亲属，称己方亲属不可用“令”"),
     (re.compile(r"(?:贵方|您的|你的)(?:拙见|愚见|寒舍|鄙人)"), "敬谦辞误用：“拙见/愚见/寒舍/鄙人”为谦辞，只能用于己方"),
 ]
 
 BAD_VO_PATTERNS: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"加强[^，。；！？\n]{0,6}水平"), "动宾错配：“水平”应配“提高/提升”，而非“加强”"),
-    (re.compile(r"提高[^，。；！？\n]{0,6}研究"), "动宾错配：“研究”应配“加强/深入”，而非“提高”"),
-    (re.compile(r"退出[^，。；！？\n]{0,6}生涯"), "动宾错配：“生涯”应配“结束”，不可“退出”"),
-    (re.compile(r"塑造[^，。；！？\n]{0,6}事迹"), "动宾错配：“事迹”不可“塑造”，应配“宣传/记录”或将宾语改为“形象”"),
+    (re.compile(r"加强[^，。；！？|\n]{0,6}水平"), "动宾错配：“水平”应配“提高/提升”，而非“加强”"),
+    (re.compile(r"提高[^，。；！？|\n]{0,6}研究"), "动宾错配：“研究”应配“加强/深入”，而非“提高”"),
+    (re.compile(r"退出[^，。；！？|\n]{0,6}生涯"), "动宾错配：“生涯”应配“结束”，不可“退出”"),
+    (re.compile(r"塑造[^，。；！？|\n]{0,6}事迹"), "动宾错配：“事迹”不可“塑造”，应配“宣传/记录”或将宾语改为“形象”"),
 ]
 
 REDUNDANT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
@@ -316,27 +337,34 @@ REDUNDANT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
 ]
 
 LITERAL_TRANS_PATTERNS: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"以一种[^，。；！？\n]{1,10}的方式"), "英译中直译壳：建议删去“以一种……的方式”，改用直接状语或动词"),
+    (re.compile(r"以一种[^，。；！？|\n]{1,10}的方式"), "英译中直译壳：建议删去“以一种……的方式”，改用直接状语或动词"),
     (re.compile(r"不要犹豫去"), "英译中直译：Don't hesitate to 建议改写为“尽管……/随时……”"),
-    (re.compile(r"当[^，。；！？\n]{2,18}的时候"), "欧化时间壳：核查是否可删去“当……的时候”，改为“……时”或直接意合"),
-    (re.compile(r"(?:充当|扮演)[^，。；！？\n]{1,10}(?:角色|空间)"), "绕弯系词直译：核查是否可直接改用“是/作为/承担”"),
-    (re.compile(r"具备[^，。；！？\n]{1,10}属性"), "绕弯系词直译：核查是否可直接改用“有/具有”"),
-    (re.compile(r"作出[^，。；！？\n]{1,4}(?:决定|调整|贡献|努力)"), "弱动词直译：核查是否可直接改用“决定/调整/贡献/努力”"),
+    (re.compile(r"当[^，。；！？|\n]{2,18}的时候"), "欧化时间壳：核查是否可删去“当……的时候”，改为“……时”或直接意合"),
+    (re.compile(r"(?:充当|扮演)[^，。；！？|\n]{1,10}(?:角色|空间)"), "绕弯系词直译：核查是否可直接改用“是/作为/承担”"),
+    (re.compile(r"具备[^，。；！？|\n]{1,10}属性"), "绕弯系词直译：核查是否可直接改用“有/具有”"),
+    (re.compile(r"作出[^，。；！？|\n]{1,4}(?:决定|调整|贡献|努力)"), "弱动词直译：核查是否可直接改用“决定/调整/贡献/努力”"),
     (re.compile(r"共享秘密"), "英译中直译假朋友：shared secret 在中文加密说明中建议译为“临时密钥/会话密钥”"),
     (re.compile(r"审计(?:你的|您的|该|这个)?网站"), "英译中直译假朋友：site audit 面向产品/营销语境建议译为“检查/诊断网站”"),
+    (re.compile(r"在(?:当前|当今)[^，。；！？|\n]{2,16}的背景下"), "空洞背景垫壳：建议删去前置背景壳，直接以具体问题或话题起手"),
+    (re.compile(r"随着[^，。；！？|\n]{2,14}的(?:不断|快速|持续|深入)?(?:发展|推进|演进|普及)"), "空洞时间垫壳：核查是否可删去“随着……的发展”，直接陈述具体变化"),
+    (re.compile(r"在某种程度上|从某种意义上(?:来说|来讲|说)"), "模糊认识情态对冲：建议删去圆滑缓冲，改用具体的适用范围或边界条件"),
+    (re.compile(r"所需的时间"), "冗余名词化短语：建议精简为“花的时间 / 耗时”"),
+    (re.compile(r"发生[\u4e00-\u9fff]{2,8}的情况"), "冗余名词化外壳：建议删去“发生……的情况”，直接用动词陈述现象"),
+    (re.compile(r"在[^，。；！？|\n]{1,6}的上下文(?:里|中)"), "疑似英译中半熟直译（in X's context）：非程序 Context 对象时建议改用更自然的中文表达（如“一个人就能摸清/在当前场景下”）"),
+    (re.compile(r"具备[\u4e00-\u9fff]{2,4}性(?=[，。；！？、\s]|$)"), "抽象名词化壳：建议删去“具备……性”，改用直接形容词或短句（如“本身幂等/可扩展”）"),
 ]
 
 PSEUDO_ORAL_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (
-        re.compile(r"(?:分裂|脏页|占用|开销|成本|故障|报错|风险|复杂度|压力)[^，。；！？\n]{0,8}(?:都会上去|会上去|会上来|都会下来)"),
+        re.compile(r"(?:分裂|脏页|占用|开销|成本|故障|报错|风险|复杂度|压力)[^，。；！？|\n]{0,8}(?:都会上去|会上去|会上来|都会下来)"),
         "伪口语主谓失配：非单一标量主语不宜用“上去/下来”，建议改回准确中性动词“增加/上升/增大/变多”",
     ),
     (
-        re.compile(r"(?:记录|订单|账目|数据|日志|堆栈|崩溃栈|耗时|指标|字段|版本|结果|口径)[^，。；！？\n]{0,10}(?:对得上|对不上)"),
+        re.compile(r"(?:记录|订单|账目|数据|日志|堆栈|崩溃栈|耗时|指标|字段|版本|结果|口径)[^，。；！？|\n]{0,10}(?:对得上|对不上)"),
         "万能口语补语腔：技术/数据/账务语境建议改用准确动词“一致/匹配/对应/吻合”",
     ),
     (
-        re.compile(r"把[^，。；！？\n]{1,6}(?:慌|焦虑|紧张)用掉"),
+        re.compile(r"把[^，。；！？|\n]{1,6}(?:慌|焦虑|紧张)用掉"),
         "生造口语搭配：“慌/焦虑”不与“用掉”搭配，建议改回具体做法",
     ),
     (
@@ -358,7 +386,7 @@ def _scan_line_errors(line_no: int, line: str) -> list[Finding]:
             findings.append(Finding("GRAM-BLEND-01", "error", line_no, m.start() + 1, m.group(0), msg))
 
     # Subject swallowed by preposition + causative verb
-    for m in re.finditer(r"(?:^|[，,。！？；\s])((?:通过|经过|由于)[^，。；！？\n]{2,35}[，,]\s*(?:使|让|令))", line):
+    for m in re.finditer(r"(?:^|[，,。！？；|\s])((?:通过|经过|由于)[^，。；！？|\n]{2,35}[，,]\s*(?:使|让|令))", line):
         findings.append(
             Finding(
                 "GRAM-SUBJ-01",
@@ -371,7 +399,7 @@ def _scan_line_errors(line_no: int, line: str) -> list[Finding]:
         )
 
     # 根据……显示/表明 & 和及其
-    for m in re.finditer(r"根据[^，。；！？\n]{1,20}(?:显示|表明)", line):
+    for m in re.finditer(r"根据[^，。；！？|\n]{1,20}(?:显示|表明)", line):
         findings.append(
             Finding(
                 "GRAM-COLL-01",
@@ -419,14 +447,14 @@ def _scan_line_errors(line_no: int, line: str) -> list[Finding]:
                 "国标标点：并列书名号或并列引号之间通常不加顿号",
             )
         )
-    for m in re.finditer(r"(?:（[一二三四五六七八九十\d]+）|\([一二三四五六七八九十\d]+\))、", line):
+    for m in re.finditer(r"(?:^|[\s，。；：！？])((?:（[一二三四五六七八九十\d]+）|\([一二三四五六七八九十\d]+\))、)", line):
         findings.append(
             Finding(
                 "TYPO-PUNCT-ENUM",
                 "error",
                 line_no,
-                m.start() + 1,
-                m.group(0),
+                m.start(1) + 1,
+                m.group(1),
                 "国标标点：带括号序号后不加顿号",
             )
         )
@@ -465,6 +493,25 @@ def _scan_line_errors(line_no: int, line: str) -> list[Finding]:
                 "国标标点：中文破折号应写作二字线“——”而非“--”",
             )
         )
+    if re.search(CJK_CHAR, line):
+        # Flag English-style spaced single em-dash in prose (" — "), while preserving
+        # GB/T one-char connection marks ("话题—说明", "GB/T 15834—2011") and table cell markers ("| — ...").
+        for m in re.finditer(r"(?<!—)(?<!\|)\s+—\s+(?!—)(?!\|)", line):
+            pos = m.start()
+            # Skip Markdown table sub-item indent like "| — 自然度" or "| — / 57%"
+            before = line[:pos]
+            if re.search(r"\|\s*$", before):
+                continue
+            findings.append(
+                Finding(
+                    "TYPO-DASH-SINGLE",
+                    "error",
+                    line_no,
+                    pos + 1,
+                    line[max(0, pos - 3) : min(len(line), m.end() + 3)].strip(),
+                    "国标标点：中文正文禁混用英文单破折号“ — ”，破折号应写作二字线“——”或改用中文逗号/冒号",
+                )
+            )
     for m in re.finditer(r"[！!]{2,}|[？?]{2,}", line):
         findings.append(
             Finding(
@@ -497,7 +544,18 @@ def _scan_line_errors(line_no: int, line: str) -> list[Finding]:
                 line_no,
                 m.start() + 1,
                 m.group(0),
-                "国标数字：百分数范围前项不可省略“%”（应写如 5.3%~9.8%）",
+                "国标数字：百分数范围前项不可省略“%”（应写如 5.3%～9.8%）",
+            )
+        )
+    for m in re.finditer(r"(?<!\d)\d+(?:\.\d+)?%\s*[~～]\s*\d+(?:\.\d+)?%\s*之间", line):
+        findings.append(
+            Finding(
+                "NUM-PCT-RANGE",
+                "error",
+                line_no,
+                m.start() + 1,
+                m.group(0),
+                "国标数字：百分数范围符号“～/~”不与“之间”叠用，删去“之间”或改用“在……至……之间”",
             )
         )
     for m in re.finditer(r"\d+\s+°", line):
@@ -552,7 +610,13 @@ def _scan_line_errors(line_no: int, line: str) -> list[Finding]:
     return findings
 
 
-def _scan_line_warnings(line_no: int, line: str, buzzwords: Iterable[str]) -> list[Finding]:
+def _scan_line_warnings(
+    line_no: int,
+    line: str,
+    buzzwords: Iterable[str],
+    ctx_buzzwords: Iterable[str] = (),
+    tech_terms: Iterable[str] = (),
+) -> list[Finding]:
     findings: list[Finding] = []
 
     for pat in ANTITHESIS_PATTERNS:
@@ -580,7 +644,7 @@ def _scan_line_warnings(line_no: int, line: str, buzzwords: Iterable[str]) -> li
             )
         )
 
-    for m in re.finditer(r"对[^，。；！？\n]{1,20}(?:进行(?!中)|加以|予以)(?:了)?[\u4e00-\u9fff]{2,4}", line):
+    for m in re.finditer(r"对[^，。；！？|\n]{1,20}(?:进行(?!中)|加以|予以)(?:了)?[\u4e00-\u9fff]{2,4}", line):
         findings.append(
             Finding(
                 "DEAI-WEAK-VERB",
@@ -593,7 +657,7 @@ def _scan_line_warnings(line_no: int, line: str, buzzwords: Iterable[str]) -> li
         )
 
     # Clause-level checks (consecutive 的 and repeated 和)
-    for clause_match in re.finditer(r"[^，。；！？\n]+", line):
+    for clause_match in re.finditer(r"[^，。；！？|\n]+", line):
         clause = clause_match.group(0)
         if clause.count("的") >= 3:
             findings.append(
@@ -607,7 +671,7 @@ def _scan_line_warnings(line_no: int, line: str, buzzwords: Iterable[str]) -> li
                 )
             )
         # Single long pre-nominal modifier (>15 chars before 的 + noun phrase)
-        for m in re.finditer(r"((?:一个|一种|能够|可以|用于|用来|通过|基于)[^，。；！？\n\x00]{15,}的[\u4e00-\u9fff]{2,8})", clause):
+        for m in re.finditer(r"((?:一个|一种|能够|可以|用于|用来|通过|基于)[^，。；！？|\n\x00]{15,}的[\u4e00-\u9fff]{2,8})", clause):
             findings.append(
                 Finding(
                     "DEAI-LONG-ATTR",
@@ -651,7 +715,7 @@ def _scan_line_warnings(line_no: int, line: str, buzzwords: Iterable[str]) -> li
             )
         )
 
-    for m in re.finditer(r"(?:导致|造成)[^，。；！？\n]{0,12}(?:翻倍|大幅提升|显著提升|明显改善|良好体验|增长)", line):
+    for m in re.finditer(r"(?:导致|造成)[^，。；！？|\n]{0,12}(?:翻倍|大幅提升|显著提升|明显改善|良好体验|增长)", line):
         findings.append(
             Finding(
                 "COLL-CAUSE-POS",
@@ -671,7 +735,7 @@ def _scan_line_warnings(line_no: int, line: str, buzzwords: Iterable[str]) -> li
         for m in pat.finditer(line):
             findings.append(Finding("WORD-HONORIFIC", "warning", line_no, m.start() + 1, m.group(0), msg))
 
-    for m in re.finditer(r"(?:不知道|不清楚|不确定|拿不准|关于什么)[^。！？\n]{1,30}？", line):
+    for m in re.finditer(r"(?:不知道|不清楚|不确定|拿不准|关于什么)[^。！？|\n]{1,30}？", line):
         findings.append(
             Finding(
                 "TYPO-PUNCT-QMARK",
@@ -683,23 +747,83 @@ def _scan_line_warnings(line_no: int, line: str, buzzwords: Iterable[str]) -> li
             )
         )
 
-    for word in buzzwords:
+    # Tier 1 default buzzwords: match longest-first to avoid duplicate overlapping hits (e.g. 全链路赋能 vs 赋能)
+    covered_spans: list[tuple[int, int]] = []
+    for word in sorted(set(buzzwords), key=len, reverse=True):
+        if not word:
+            continue
         start = 0
         while True:
             pos = line.find(word, start)
             if pos == -1:
                 break
-            findings.append(
-                Finding(
-                    "DEAI-BUZZWORD",
-                    "warning",
-                    line_no,
-                    pos + 1,
-                    word,
-                    f"空泛黑话线索“{word}”：若无具体动作支撑，建议改写为具体动词与结果",
+            end = pos + len(word)
+            if not any(s <= pos and end <= e for s, e in covered_spans):
+                covered_spans.append((pos, end))
+                findings.append(
+                    Finding(
+                        "DEAI-BUZZWORD",
+                        "warning",
+                        line_no,
+                        pos + 1,
+                        word,
+                        f"空泛黑话线索“{word}”：若无具体动作支撑，建议改写为具体动词与结果",
+                    )
                 )
+            start = end
+
+    # Tier 2 context-dependent buzzwords: warn only when clustered in the same paragraph/line
+    ctx_hits: list[tuple[int, str]] = []
+    ctx_spans: list[tuple[int, int]] = []
+    for word in sorted(set(ctx_buzzwords), key=len, reverse=True):
+        if not word:
+            continue
+        start = 0
+        while True:
+            pos = line.find(word, start)
+            if pos == -1:
+                break
+            end = pos + len(word)
+            if not any(s <= pos and end <= e for s, e in ctx_spans) and not any(
+                s <= pos and end <= e for s, e in covered_spans
+            ):
+                ctx_spans.append((pos, end))
+                ctx_hits.append((pos, word))
+            start = end
+    line_cjk = len(re.findall(CJK_CHAR, line))
+    ctx_threshold = 2 if line_cjk < 100 else 3
+    if len(ctx_hits) >= ctx_threshold and not re.match(r"^\s*\|", line):
+        ctx_hits.sort(key=lambda item: item[0])
+        matched_words = " / ".join(w for _, w in ctx_hits[:5])
+        findings.append(
+            Finding(
+                "DEAI-CTX-BUZZWORD",
+                "warning",
+                line_no,
+                ctx_hits[0][0] + 1,
+                matched_words,
+                f"语境高频黑话同段聚集（{len(ctx_hits)} 处）：核查是否可保留最贴切一处、其余还原为具体对象或动作",
             )
-            start = pos + len(word)
+        )
+
+    # Case-sensitive tech terms from whitelist (skip all-lowercase CLI/flag-like tokens already masked in backticks)
+    for canonical in tech_terms:
+        if not canonical:
+            continue
+        pattern = re.compile(rf"(?<![A-Za-z0-9._/\-]){re.escape(canonical)}(?![A-Za-z0-9._/\-])", re.IGNORECASE)
+        for m in pattern.finditer(line):
+            actual = m.group(0)
+            if actual != canonical:
+                findings.append(
+                    Finding(
+                        "TYPO-TECH-CASE",
+                        "warning",
+                        line_no,
+                        m.start() + 1,
+                        actual,
+                        f"技术专名大小写规范：建议写作“{canonical}”",
+                    )
+                )
 
     return findings
 
@@ -719,15 +843,26 @@ def _mask_mixed_terms(line: str, mixed_terms: Iterable[str]) -> str:
 
 def _scan_line_style(line_no: int, line: str, profile: str, mixed_terms: Iterable[str]) -> list[Finding]:
     findings: list[Finding] = []
-    for m in re.finditer(r"\*\*[^*\n]{2,20}。\*\*\s*\S", line):
+    for m in re.finditer(r"^\s*(?:[-*+]|\d+\.)\s+(\*\*[^*\n]{2,20}。\*\*\s*\S)", line):
         findings.append(
             Finding(
                 "STYLE-BOLD-PERIOD",
                 "style",
                 line_no,
-                m.start() + 1,
-                m.group(0)[:24],
+                m.start(1) + 1,
+                m.group(1)[:24],
                 "英文式加粗句号引导：中文列表/引导项建议改用“**短标签**：说明”",
+            )
+        )
+    for m in re.finditer(r"^\s*(?:[-*+]|\d+\.)\s+(\*\*[^*\n]{2,20}\*\*\u3000+\S)", line):
+        findings.append(
+            Finding(
+                "STYLE-BOLD-FULLSPACE",
+                "style",
+                line_no,
+                m.start(1) + 1,
+                m.group(1)[:24],
+                "列表加粗引导词后禁以全角空格代冒号，建议改用“**短标签**：说明”",
             )
         )
     if profile == "zh-standard":
@@ -784,6 +919,8 @@ def lint_text(
 
     wl = whitelist if whitelist is not None else load_whitelist()
     buzzwords = wl.get("default_deconstruct_buzzwords", [])
+    ctx_buzzwords = wl.get("context_dependent_buzzwords", [])
+    tech_terms = wl.get("case_sensitive_tech_terms", [])
     mixed_terms = wl.get("mixed_zh_en_terms", [])
 
     masked_lines = mask_markdown_lines(text, check_quotes=check_quotes)
@@ -807,7 +944,7 @@ def lint_text(
         total_semicolon += line.count("；")
 
         findings.extend(_scan_line_errors(idx, line))
-        findings.extend(_scan_line_warnings(idx, line, buzzwords))
+        findings.extend(_scan_line_warnings(idx, line, buzzwords, ctx_buzzwords, tech_terms))
         findings.extend(_scan_line_style(idx, line, profile, mixed_terms))
 
     if has_curly_quote and has_corner_quote:
@@ -819,6 +956,17 @@ def lint_text(
                 1,
                 "“” / 「」",
                 "同一文档混用了弯引号“”与直角引号「」，请全文统一为一套引号体系",
+            )
+        )
+    elif has_corner_quote and profile == "zh-standard":
+        findings.append(
+            Finding(
+                "TYPO-QUOTE-CORNER",
+                "warning",
+                1,
+                1,
+                "「」",
+                "简体中文默认规范建议统一使用弯引号“”（除非目标仓库明确约定直角引号「」）",
             )
         )
 
@@ -879,54 +1027,121 @@ def lint_text(
     return findings
 
 
+def _collect_targets(raw_targets: list[str]) -> list[tuple[str, str]]:
+    """Resolve CLI targets (files, directories, or '-' for stdin) into (label, text) pairs."""
+    collected: list[tuple[str, str]] = []
+    for raw in raw_targets:
+        if raw == "-":
+            collected.append(("-", sys.stdin.read()))
+            continue
+        path = Path(raw)
+        if path.is_file():
+            collected.append((raw, path.read_text(encoding="utf-8")))
+        elif path.is_dir():
+            files = sorted(
+                p
+                for p in path.rglob("*")
+                if p.is_file()
+                and p.suffix.lower() in (".md", ".markdown", ".txt")
+                and not any(part.startswith(".") for part in p.relative_to(path).parts)
+            )
+            if not files:
+                raise FileNotFoundError(f"no .md/.txt files found in directory: {path}")
+            for f in files:
+                collected.append((str(f), f.read_text(encoding="utf-8")))
+        else:
+            raise FileNotFoundError(f"path not found: {path}")
+    return collected
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Deterministic Chinese Markdown linter (stdlib-only)")
-    parser.add_argument("target", help="Markdown/text file path, or '-' to read stdin")
+    parser.add_argument("target", nargs="+", help="Markdown/text file(s), directory(ies), or '-' to read stdin")
     parser.add_argument("--profile", choices=("zh-standard", "gb-publish"), default="zh-standard")
     parser.add_argument("--check-quotes", action="store_true", help="Also lint Markdown blockquote lines")
     parser.add_argument("--whitelist", type=Path, default=None, help="Path to custom whitelist JSON")
     parser.add_argument("--format", choices=("text", "json"), default="text")
+    parser.add_argument(
+        "--fail-on",
+        choices=("error", "warning"),
+        default="error",
+        help="Minimum severity that causes non-zero exit code 2 (default: error)",
+    )
     args = parser.parse_args(argv)
 
-    if args.target == "-":
-        text = sys.stdin.read()
-    else:
-        target_path = Path(args.target)
-        if not target_path.is_file():
-            print(f"Error: file not found: {target_path}", file=sys.stderr)
-            return 1
-        text = target_path.read_text(encoding="utf-8")
+    try:
+        items = _collect_targets(args.target)
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
 
     whitelist = load_whitelist(args.whitelist)
-    findings = lint_text(text, profile=args.profile, check_quotes=args.check_quotes, whitelist=whitelist)
+    results: list[tuple[str, list[Finding], dict[str, int]]] = []
+    total_counts = {"error": 0, "warning": 0, "style": 0}
 
-    counts = {
-        "error": sum(1 for f in findings if f.severity == "error"),
-        "warning": sum(1 for f in findings if f.severity == "warning"),
-        "style": sum(1 for f in findings if f.severity == "style"),
-    }
+    for label, text in items:
+        findings = lint_text(text, profile=args.profile, check_quotes=args.check_quotes, whitelist=whitelist)
+        counts = {
+            "error": sum(1 for f in findings if f.severity == "error"),
+            "warning": sum(1 for f in findings if f.severity == "warning"),
+            "style": sum(1 for f in findings if f.severity == "style"),
+        }
+        for k in total_counts:
+            total_counts[k] += counts[k]
+        results.append((label, findings, counts))
+
+    failed = total_counts["error"] > 0 or (args.fail_on == "warning" and total_counts["warning"] > 0)
 
     if args.format == "json":
-        payload = {
-            "target": args.target,
-            "profile": args.profile,
-            "summary": counts,
-            "findings": [asdict(f) for f in findings],
-        }
+        if len(results) == 1:
+            label, findings, counts = results[0]
+            payload = {
+                "target": label,
+                "profile": args.profile,
+                "summary": counts,
+                "findings": [asdict(f) for f in findings],
+            }
+        else:
+            payload = {
+                "profile": args.profile,
+                "summary": total_counts,
+                "files": [
+                    {
+                        "target": label,
+                        "summary": counts,
+                        "findings": [asdict(f) for f in findings],
+                    }
+                    for label, findings, counts in results
+                ],
+            }
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
-        if not findings:
-            print(f"PASS ({args.profile}): 0 findings.")
-        else:
-            for f in findings:
-                print(f"[{f.severity.upper()}] {f.line}:{f.col} {f.rule_id} | {f.match} -> {f.message}")
-            status = "FAIL" if counts["error"] > 0 else "PASS WITH ADVICE"
+        multi = len(results) > 1
+        for label, findings, counts in results:
+            if multi:
+                print(f"=== {label} ===")
+            if not findings:
+                print(f"PASS ({args.profile}): 0 findings.")
+            else:
+                for f in findings:
+                    print(f"[{f.severity.upper()}] {f.line}:{f.col} {f.rule_id} | {f.match} -> {f.message}")
+                status = (
+                    "FAIL"
+                    if (counts["error"] > 0 or (args.fail_on == "warning" and counts["warning"] > 0))
+                    else "PASS WITH ADVICE"
+                )
+                print(
+                    f"\n{status} ({args.profile}): "
+                    f"{counts['error']} error(s), {counts['warning']} warning(s), {counts['style']} style hint(s)."
+                )
+        if multi:
+            overall = "FAIL" if failed else "PASS"
             print(
-                f"\n{status} ({args.profile}): "
-                f"{counts['error']} error(s), {counts['warning']} warning(s), {counts['style']} style hint(s)."
+                f"\nTOTAL ({len(results)} files, {overall}): "
+                f"{total_counts['error']} error(s), {total_counts['warning']} warning(s), {total_counts['style']} style hint(s)."
             )
 
-    return 2 if counts["error"] > 0 else 0
+    return 2 if failed else 0
 
 
 if __name__ == "__main__":
