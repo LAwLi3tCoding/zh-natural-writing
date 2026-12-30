@@ -19,4 +19,4 @@ jobs:
       - name: Run unit tests
         run: python3 -m unittest discover -s tests -p "test_*.py" -v
       - name: Self-lint repository docs
-        run: python3 scripts/lint_zh.py README.md SKILL.md docs/EVALUATION.md tests/evals/false-positive-controls.md tests/evals/public-benchmark-supplement.md
+        run: python3 scripts/lint_zh.py --no-update-check README.md SKILL.md docs/EVALUATION.md tests/evals/false-positive-controls.md tests/evals/public-benchmark-supplement.md

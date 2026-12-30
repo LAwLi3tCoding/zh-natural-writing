@@ -62,7 +62,7 @@ description: 面向中文文章、技术报告、设计方案、开源项目 REA
 ## 执行管线与参考导航
 
 1. **快慢分流**：常规短篇（<800 字）、问答、README、邮件、公告、短译文直接按本文件 1 轮出稿；复杂场景按需并行读 1–2 份参考页（长文 `bounded`/`in-place`/审稿 → `05`；复杂 RFC/PRD/复盘/API → `02`；疑难语病/敬谦辞/国标 → `04`；防误杀边界或个人文风 → `07` / `06`）。
-2. **两步局部回读**：Pass 1 核事实/数字/引语/安全符号/确定度与状态一致；Pass 2 逐句查**语序是否倒挂或长定语阻塞、用词是否残留抽象尾巴或半熟直译、标点有无硬错**，只做最小局部替换，**严禁整篇重新润色磨平气口**。面向磁盘文件或 ≥800 字存量改写稿运行 `python3 scripts/lint_zh.py <file> --format json`。
+2. **两步局部回读**：Pass 1 核事实/数字/引语/安全符号/确定度与状态一致；Pass 2 逐句查**语序是否倒挂或长定语阻塞、用词是否残留抽象尾巴或半熟直译、标点有无硬错**，只做最小局部替换，**严禁整篇重新润色磨平气口**。面向磁盘文件或 ≥800 字存量改写稿运行 `python3 scripts/lint_zh.py <file> --format json`；若回执中 `update.noticeRequired` 为真，仅在答复末尾附一行版本更新提示与 Release 链接并询问是否更新，绝不自动下载或升级（用户要求暂停或忽略时运行 `--snooze-update` / `--ignore-update`，或设 `ZH_WRITING_UPDATE_CHECK_DISABLED=1`）。
 
 - 保真宪法、安全符号与无源引用：[01-fidelity-and-spans.md](references/01-fidelity-and-spans.md)
 - 四大原生体裁、开源文档与技术写作：[02-genre-matrix.md](references/02-genre-matrix.md)

@@ -1056,7 +1056,7 @@ def _collect_targets(raw_targets: list[str]) -> list[tuple[str, str]]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Deterministic Chinese Markdown linter (stdlib-only)")
-    parser.add_argument("target", nargs="+", help="Markdown/text file(s), directory(ies), or '-' to read stdin")
+    parser.add_argument("target", nargs="*", help="Markdown/text file(s), directory(ies), or '-' to read stdin")
     parser.add_argument("--profile", choices=("zh-standard", "gb-publish"), default="zh-standard")
     parser.add_argument("--check-quotes", action="store_true", help="Also lint Markdown blockquote lines")
     parser.add_argument("--whitelist", type=Path, default=None, help="Path to custom whitelist JSON")
@@ -1067,7 +1067,44 @@ def main(argv: list[str] | None = None) -> int:
         default="error",
         help="Minimum severity that causes non-zero exit code 2 (default: error)",
     )
+    parser.add_argument(
+        "--no-update-check",
+        action="store_true",
+        help="Skip the bounded, 24h-cached read-only skill update check",
+    )
+    parser.add_argument(
+        "--snooze-update",
+        metavar="VERSION",
+        help="Snooze update reminders for VERSION for 7 days (never installs updates)",
+    )
+    parser.add_argument(
+        "--ignore-update",
+        metavar="VERSION",
+        help="Ignore update reminders for exact VERSION (never installs updates)",
+    )
     args = parser.parse_args(argv)
+
+    script_dir = str(Path(__file__).resolve().parent)
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    from update_check import check_for_update, set_update_preference
+
+    if args.snooze_update and args.ignore_update:
+        print("Error: pass only one of --snooze-update or --ignore-update", file=sys.stderr)
+        return 1
+    if args.snooze_update or args.ignore_update:
+        mode = "snooze" if args.snooze_update else "ignore"
+        ver = args.snooze_update or args.ignore_update
+        try:
+            pref_result = set_update_preference(mode, ver)
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(pref_result, ensure_ascii=False))
+        return 0
+
+    if not args.target:
+        parser.error("the following arguments are required: target")
 
     try:
         items = _collect_targets(args.target)
@@ -1091,6 +1128,7 @@ def main(argv: list[str] | None = None) -> int:
         results.append((label, findings, counts))
 
     failed = total_counts["error"] > 0 or (args.fail_on == "warning" and total_counts["warning"] > 0)
+    update_info = None if args.no_update_check else check_for_update()
 
     if args.format == "json":
         if len(results) == 1:
@@ -1114,6 +1152,8 @@ def main(argv: list[str] | None = None) -> int:
                     for label, findings, counts in results
                 ],
             }
+        if update_info is not None:
+            payload["update"] = update_info
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
         multi = len(results) > 1
@@ -1139,6 +1179,12 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"\nTOTAL ({len(results)} files, {overall}): "
                 f"{total_counts['error']} error(s), {total_counts['warning']} warning(s), {total_counts['style']} style hint(s)."
+            )
+        if update_info and update_info.get("noticeRequired"):
+            print(
+                f"\n[UPDATE] zh-natural-writing {update_info['installedVersion']} -> "
+                f"{update_info['availableVersion']} ({update_info['releasesUrl']}); "
+                "informational only, never auto-updates."
             )
 
     return 2 if failed else 0

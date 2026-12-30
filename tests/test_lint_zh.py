@@ -244,13 +244,13 @@ msg = "做为阀值...3百"
             (p / "warn.md").write_text("真正的壁垒不是工具，而是判断。\n", encoding="utf-8")
             buf = io.StringIO()
             with redirect_stdout(buf):
-                rc_err = lint_main([str(p)])
+                rc_err = lint_main([str(p), "--no-update-check"])
             self.assertEqual(rc_err, 0)
             self.assertIn("TOTAL (2 files, PASS)", buf.getvalue())
 
             buf2 = io.StringIO()
             with redirect_stdout(buf2):
-                rc_warn = lint_main([str(p), "--fail-on", "warning"])
+                rc_warn = lint_main([str(p), "--fail-on", "warning", "--no-update-check"])
             self.assertEqual(rc_warn, 2)
 
 

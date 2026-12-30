@@ -2,7 +2,7 @@
 
 [![Version](https://img.shields.io/badge/version-v1.3-blue.svg)](https://github.com/LAwLi3tCoding/zh-natural-writing/releases/tag/v1.3)
 [![Python](https://img.shields.io/badge/python-3.9%2B%20stdlib%20only-3776AB.svg)](scripts/lint_zh.py)
-[![Tests](https://img.shields.io/badge/tests-36%2F36%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/tests-40%2F40%20passing-brightgreen.svg)](tests/)
 [![Benchmark](https://img.shields.io/badge/benchmark-100%20questions-orange.svg)](docs/EVALUATION.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -161,6 +161,8 @@ python3 scripts/lint_zh.py path/to/doc.md --profile gb-publish --check-quotes
 
 退出码约定：有 `error` 级硬错返回 `2`，只有 `warning` / `style` 或零告警返回 `0`。
 
+`lint_zh.py` 运行结束时会顺带做一次**只读、2.5 秒超时、24 小时缓存**的版本比对（离线自动退避，绝不自动下载或覆盖文件），仅在 GitHub 有新版本时提醒。可用 `--no-update-check` 或 `ZH_WRITING_UPDATE_CHECK_DISABLED=1` 关闭，也可用 `--snooze-update <版本>`（暂缓 7 天）或 `--ignore-update <版本>`（忽略该版本）。
+
 ### `scripts/eval_metrics.py`：核对改写前后有没有丢东西
 
 ```bash
@@ -182,6 +184,7 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 ```text
 zh-natural-writing/
 ├── SKILL.md                                 # 主控规则、用词语序硬律与体裁路由（73 行）
+├── version.json                             # 当前版本号与 Release 链接真源
 ├── references/                              # 7 份按需读取的专项细则
 │   ├── 01-fidelity-and-spans.md             # 事实保真、安全符号保护与无出处数据处理
 │   ├── 02-genre-matrix.md                   # 四类体裁、开源文档与技术写作细则
@@ -194,10 +197,11 @@ zh-natural-writing/
 │   └── whitelist.json                       # 中英混写、专名、警示符号与语境词白名单
 ├── scripts/
 │   ├── lint_zh.py                           # Python 3 零依赖中文 Markdown 静态检查器
+│   ├── update_check.py                      # 24 小时缓存 / 2.5 秒超时只读更新提醒模块
 │   └── eval_metrics.py                      # 改写前后保真与指标对比脚本
 ├── docs/
 │   └── EVALUATION.md                        # 100 题基准、11 轮迭代与真人定标评测报告
-├── tests/                                   # 36 项单测、防误杀阴性集与 48 题公开补充基准
+├── tests/                                   # 40 项单测、防误杀阴性集与 48 题公开补充基准
 └── LICENSE                                  # MIT License
 ```
 
